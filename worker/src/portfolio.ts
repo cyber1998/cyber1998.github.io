@@ -88,7 +88,7 @@ export const portfolio = {
           built: [
             "Ingests official support documents, meeting transcripts, internal discussions and emails.",
             "Removes sensitive data before anything reaches the bot.",
-            "Keeps the bot's knowledge updating over time instead of being a one-off import.",
+            "Continuous updates rather than a one-off import.",
           ],
           results: ["Keeps the bot's knowledge current over time."],
           stack: ["Python", "data pipelines", "PII redaction"],
@@ -103,7 +103,7 @@ export const portfolio = {
             "Integrated Shopify cart and purchase flows, so a recommendation can become an order in the chat.",
             "Tenant-level instrumentation so each merchant's usage and behaviour can be measured separately.",
           ],
-          results: ["Running in production for merchants as one of the two AI products Cyber led."],
+          results: ["One of the two production AI products Cyber led at Alleyway."],
           stack: ["Python", "LLMs", "Shopify APIs", "multi-tenant SaaS"],
         },
         {
