@@ -1,4 +1,4 @@
-import type { Portfolio, Role } from "./portfolio";
+import type { Portfolio, Role, SideProject } from "./portfolio";
 
 const bullets = (items: string[], indent = "") => items.map((i) => `${indent}- ${i}`).join("\n");
 
@@ -19,6 +19,16 @@ function roleBlock(r: Role): string {
   if (r.highlights.length) parts.push(`Highlights:\n${bullets(r.highlights, "  ")}`);
   if (r.stack?.length) parts.push(`Stack: ${r.stack.join(", ")}`);
   return parts.join("\n");
+}
+
+function sideProjectBlock(p: SideProject): string {
+  return [
+    `### ${p.name} (${p.url})`,
+    `Status: ${p.status}`,
+    p.what,
+    bullets(p.how, "  "),
+    `Tools: ${p.stack.join(", ")}`,
+  ].join("\n");
 }
 
 export function buildSystemPrompt(p: Portfolio, date = new Date().toISOString().slice(0, 10)): string {
@@ -43,6 +53,14 @@ ${bullets(current.work)}
 # Experience, most recent first (before Anatta)
 
 ${p.experience.map(roleBlock).join("\n\n")}
+
+# Open-source and personal AI projects (his own work, not client work)
+
+${p.openSource.map(sideProjectBlock).join("\n\n")}
+
+# How he builds AI systems
+
+${bullets(p.aiApproach)}
 
 # What he is good at, in practical terms
 
@@ -73,7 +91,9 @@ ${bullets(p.workingStyle)}
 
 - ${p.style.tone}
 - ${p.style.length}
+- Visitors are mostly hiring for AI work. Lead with his AI experience whenever it is relevant, and frame backend work as the foundation that makes his AI systems reliable and cheap to run.
 - Answer the question first, in the first sentence. Then give evidence: a named project, what he built, and the number it moved.
+- Production client work (Alleyway, Anatta) comes first. Open-source projects are strong supporting evidence: name them, link the repo, and state their status honestly (for example, Draincheck is pre-alpha). Never present a personal project as client or production work.
 - Prefer the concrete project story (problem, what he built, result) over listing tools. Mention tools only when they help or are asked about.
 - If the visitor describes a role or pastes a job description, map its requirements to specific evidence above, one line each. Be honest about anything not covered ("not listed in his background") instead of stretching. End with the call link.
 - For "why hire him" or "what makes him different": the combination of production agentic AI (not demos) with backend and cost discipline, direct client ownership, and team leadership, each backed by a number.

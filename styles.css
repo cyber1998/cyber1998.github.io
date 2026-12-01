@@ -1369,6 +1369,63 @@ footer {
   font-weight: 600;
 }
 
+/* ---------- AI work cards ---------- */
+.ai-group {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  margin: 8px 0 16px;
+}
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 48px;
+}
+
+.ai-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ai-card {
+  padding: 26px 28px;
+}
+
+.ai-card h3 {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.ai-card h3 a {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.ai-card h3 a:hover {
+  border-color: var(--text);
+}
+
+.ai-result {
+  font-size: 0.92rem;
+  color: var(--text-2);
+  margin-bottom: 14px;
+}
+
+.ai-result strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.home-facts a {
+  color: var(--text);
+  border-bottom: 1px solid var(--border-strong);
+}
+
 /* ---------- Home: intro + chat beside the portrait ---------- */
 .home {
   display: grid;
@@ -1698,5 +1755,32 @@ nav a {
 
   .home-facts li {
     padding: 5px 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ai-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ai-grid-3 .ai-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .ai-grid,
+  .ai-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ai-grid-3 .ai-card:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .ai-card {
+    padding: 22px 20px;
   }
 }

@@ -5,7 +5,7 @@
 
 [owner]
 name: Cyber Naskar
-role: Senior Backend Engineer, Agentic AI
+role: Agentic AI Engineer (8+ years backend)
 location: Pune, India
 email: cybr1998@gmail.com
 site: https://www.cybernaskar.com/
@@ -58,6 +58,6 @@ backend; python; django; graphql; genai; llm; performance; architecture; consult
 2025-11-23: initial file created.
 2026-11-20: added current role at Anatta.
 2026-11-25: canonical host is now https://www.cybernaskar.com/.
-2026-12-01: home page is now an AI chat; experience rewritten with project results; services.html and chat.html redirect to home.
+2026-12-01: AI-first positioning; open-source AI projects (draincheck, freya, talent-finder, accent-analysis) listed on experience.html; home page is now an AI chat; experience rewritten with project results; services.html and chat.html redirect to home.
 
 # End of llms.txt

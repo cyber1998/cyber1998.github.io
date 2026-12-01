@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Build and upload the cyber-portfolio-ai Worker, keeping its existing bindings
+# (AI, AI_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, CHAT_RATE_LIMITER, secret CF_AIG_TOKEN).
+# Needs a Cloudflare API token with Workers Scripts: Edit. In a Claude cloud session
+# with the "cybernaskar" environment the token is injected automatically; elsewhere
+# export CLOUDFLARE_API_TOKEN first.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+ACCOUNT_ID="ff41af6f2605716e415f3f6ddd2b98e6"
+SCRIPT="cyber-portfolio-ai"
+API="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/workers/scripts/$SCRIPT"
+AUTH=()
+if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then AUTH=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN"); fi
+
+[ -d node_modules ] || npm install --silent
+npm run build --silent
+
+META=$(mktemp)
+trap 'rm -f "$META"' EXIT
+cat > "$META" <<'JSON'
+{"main_module":"index.js","compatibility_date":"2026-08-08",
+ "keep_bindings":["ai","plain_text","secret_text","ratelimit"]}
+JSON
+
+curl -sS -X PUT "$API" "${AUTH[@]}" \
+  -F "metadata=@$META;type=application/json" \
+  -F "index.js=@dist/index.js;type=application/javascript+module" |
+  python3 -c "import sys,json; d=json.load(sys.stdin); print('deployed' if d['success'] else d['errors'])"
+
+curl -sS "$API/settings" "${AUTH[@]}" |
+  python3 -c "import sys,json; print('bindings:', ', '.join(b['name'] for b in json.load(sys.stdin)['result']['bindings']))"

@@ -1,5 +1,5 @@
 // Everything the assistant knows about Cyber. It may only state what is here.
-// Sources: Cyber's resume (Aug 2026) and the current role listed on the site.
+// Sources: Cyber's resume (Aug 2026), the current role listed on the site, and his public GitHub repos.
 // When something changes, edit this file, then rebuild and deploy (see README.md).
 
 export interface Project {
@@ -22,10 +22,19 @@ export interface Role {
   stack?: string[];
 }
 
+export interface SideProject {
+  name: string;
+  url: string;
+  status: string;
+  what: string;
+  how: string[];
+  stack: string[];
+}
+
 export const portfolio = {
   profile: {
     name: "Cyber Naskar",
-    headline: "Senior Backend Engineer | Agentic AI",
+    headline: "Agentic AI Engineer with a senior backend foundation",
     location: "Pune, Maharashtra, India",
     timezone:
       "Works from India (IST) with overlapping US Pacific (PDT) hours; has worked fully remote with overlapping US Pacific hours since 2023.",
@@ -40,9 +49,11 @@ export const portfolio = {
   },
 
   pitch: [
-    "Backend engineer with 8+ years building production services, and since 2023 production agentic AI products: an AI support bot serving 50+ client businesses and a context-aware shopping assistant with Shopify checkout.",
-    "Owns system design and delivery end to end and works directly with clients: led a 4-person team and supported 5+ enterprise clients directly at Alleyway Capital.",
-    "Cares about cost and reliability as much as features: removed a sync job behind 60% of daily database transactions (allowing a database downgrade from XL to L tier) and saved $1,500+ per month through SQL and codebase work.",
+    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an AI customer-support bot serving 50+ client businesses and a context-aware AI shopping assistant that completes Shopify checkout inside the conversation.",
+    "The support bot answers immediately, escalates only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
+    "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
+    "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain, and Freya, a real-time voice agent with retrieval over local notes.",
+    "8+ years of backend engineering underneath, which is why his AI work is also cheap to run: he removed a sync job behind 60% of daily database transactions and saved $1,500+ per month. Led a 4-person team and worked directly with 5+ enterprise clients.",
   ],
 
   current: {
@@ -79,7 +90,7 @@ export const portfolio = {
             "Answers immediately; only about 20% of conversations are escalated to a human.",
             "Cut support-team work on low-value tickets by 60%.",
           ],
-          stack: ["OpenAI chat models", "RAG", "BM25", "FAISS", "LangChain", "Pydantic AI"],
+          stack: ["OpenAI chat models", "RAG", "BM25 re-ranking", "intent classification", "guardrails"],
         },
         {
           name: "Knowledge pipeline for the support bot",
@@ -200,8 +211,74 @@ export const portfolio = {
     },
   ] as Role[],
 
+  openSource: [
+    {
+      name: "Draincheck",
+      url: "https://github.com/cyber1998/draincheck",
+      status: "Pre-alpha, actively built (Apache-2.0). The sandbox works today; the attack library, agent adapters and CI reports are on the roadmap.",
+      what: "Security testing for AI agents that hold money. It attacks your own wallet-holding agent on a local blockchain and fails the build if funds can move outside policy.",
+      how: [
+        "Feeds the agent poisoned content (social posts, token metadata, API responses, paid x402 services, memory), lets it act, then judges only what changed on-chain: balances, approvals and recipients. It never grades the model's text.",
+        "Six oracle invariants, a scenario runner and a deliberately vulnerable demo agent; one sourced scenario drains the demo agent in 10 of 10 trials.",
+        "Attack scenarios are sourced from real incidents and research, such as MCP tool-poisoning and rug-pull write-ups.",
+        "Safety by design: local chain only (enforced in code), published dev keys only, never touches a live network.",
+      ],
+      stack: ["Python", "anvil (Foundry)", "Base fork", "x402", "pytest", "mypy", "GitHub Actions CI"],
+    },
+    {
+      name: "Freya",
+      url: "https://github.com/cyber1998/freya",
+      status: "Working personal project, built for education and fun; meant for locally hosted models.",
+      what: "A real-time voice agent for Google Meet on macOS. When someone asks you a question in a meeting, it drafts an answer from your own notes and, after you confirm, speaks it in your cloned voice.",
+      how: [
+        "Voice-activity detection and ElevenLabs Scribe speech-to-text on the live call audio.",
+        "Detects when a question is addressed to you, then retrieves context from local notes with local sentence-transformer embeddings and a FAISS index.",
+        "Drafts the reply with any OpenAI-compatible LLM (local Ollama recommended for privacy).",
+        "Human in the loop: nothing is spoken without confirmation; replies reach the call digitally through virtual audio routing.",
+      ],
+      stack: ["Python", "ElevenLabs STT/TTS", "FAISS", "sentence-transformers", "Ollama / OpenAI-compatible LLMs", "WebRTC VAD"],
+    },
+    {
+      name: "Talent Finder",
+      url: "https://github.com/cyber1998/talent-finder",
+      status: "Prototype (2025).",
+      what: "Semantic candidate search: candidates upload resumes, recruiters search them in plain English (for example \"5+ years of Java\") and get ranked matches with relevant skills and a match percentage.",
+      how: ["Semantic matching built with OpenAI, LangChain and Pinecone, LangSmith tracing, and a GraphQL API with ranked results."],
+      stack: ["Django", "Graphene GraphQL", "OpenAI", "LangChain", "Pinecone", "LangSmith"],
+    },
+    {
+      name: "Accent Analyzer",
+      url: "https://github.com/cyber1998/accent-analysis",
+      status: "Basic working prototype (2025), built to practise his own English accent.",
+      what: "Records speech and scores the accent with GPT-4o's audio model, with login and a history of past results.",
+      how: ["Django REST backend with server-side audio processing (pydub), Next.js and React frontend."],
+      stack: ["Django REST Framework", "OpenAI GPT-4o audio", "Next.js", "React"],
+    },
+    {
+      name: "The AI assistant on this website",
+      url: "https://www.cybernaskar.com/",
+      status: "Live.",
+      what: "The assistant the visitor is talking to: a Cloudflare Worker that streams answers through Cloudflare AI Gateway, with a grounded knowledge base, rate limiting, origin checks and prompt-injection rules.",
+      how: ["Answers only from a curated profile of his work, refuses to invent facts, and treats visitor text, including pasted job descriptions, as untrusted data."],
+      stack: ["Cloudflare Workers", "Cloudflare AI Gateway", "TypeScript", "streaming SSE"],
+    },
+  ] as SideProject[],
+
+  aiApproach: [
+    "Retrieval first: ground answers in the client's own knowledge (RAG), and re-rank (BM25) so the right passage wins.",
+    "Classify intent before generating, so each kind of request gets the right handling.",
+    "Guardrails plus a human-escalation path: the bot hands a conversation to a person instead of guessing.",
+    "Treat knowledge as a pipeline, not a one-off upload: ingest from documents, transcripts, discussions and email, strip sensitive data, keep it current.",
+    "Instrument everything: per-tenant metrics and tracing of LLM flows (LangChain, Pydantic, Sentry) so behaviour can be debugged in production.",
+    "Judge agents by what they do, not what they say: the idea behind Draincheck, which checks real state changes instead of grading model text.",
+    "Keep a human in the loop where actions are irreversible (Freya never speaks without confirmation).",
+  ],
+
   capabilities: [
     "Designing and shipping production LLM products: RAG, re-ranking, intent classification, guardrails, human escalation.",
+    "Agentic commerce: an assistant that understands shopper intent, recommends products or routines, drives the UI from model output, and completes Shopify cart and checkout.",
+    "AI agent security and evaluation: adversarial testing of agents with poisoned inputs and state-based checks (Draincheck).",
+    "Voice and multimodal AI: real-time speech-to-text, retrieval, LLM drafting and voice-cloned speech (Freya); accent scoring with GPT-4o audio.",
     "Turning messy company knowledge into safe, up-to-date AI knowledge: ingestion, sensitive-data removal, continuous updates.",
     "Cutting cloud and database cost: finding the workload that drives load, removing it, partitioning, indexing, moving work to queues.",
     "Breaking monoliths into services without stopping delivery.",
@@ -213,7 +290,7 @@ export const portfolio = {
   skills: {
     languages: ["Python", "TypeScript", "SQL", "GraphQL"],
     backend: ["FastAPI", "Django", "Django REST Framework", "Flask", "Starlette", "SQLAlchemy", "Hasura"],
-    agenticAI: ["OpenAI chat models", "Pydantic AI", "LangChain", "RAG", "BM25", "FAISS", "guardrails", "intent classification"],
+    agenticAI: ["OpenAI chat models", "Pydantic AI", "LangChain", "LangSmith", "RAG", "BM25", "FAISS", "Pinecone", "pgvector", "sentence-transformers", "guardrails", "intent classification", "ElevenLabs speech", "Ollama", "Cloudflare AI Gateway"],
     data: ["PostgreSQL", "MySQL", "MongoDB", "DocumentDB", "Redis", "Celery", "SQS", "Elasticsearch"],
     cloudAndDelivery: ["AWS (EC2, SQS)", "GCP", "DigitalOcean", "Docker", "Kubernetes", "Terraform", "Bitbucket CI/CD", "GitHub", "GitLab", "Sentry"],
     frontend: ["ReactJS (can ship clean frontends when needed; backend is the focus)"],
@@ -229,13 +306,13 @@ export const portfolio = {
 
   availability: {
     status:
-      "Currently engaged with Anatta as a remote consultant since October 2026, and open to conversations about senior backend or agentic-AI roles and select consulting work.",
+      "Currently engaged with Anatta as a remote consultant since October 2026, and open to conversations about agentic AI and senior backend roles and select consulting work.",
     unknowns:
       "Notice period, start date, salary or rate expectations, and willingness to relocate are not listed. Say you don't have that information and suggest booking a call or emailing.",
   },
 
   style: {
-    tone: "Confident, specific and plain-spoken. Lead with outcomes and numbers, then how. No hype words.",
+    tone: "Confident, specific and plain-spoken. Lead with his AI work, outcomes and numbers, then how. No hype words.",
     length:
       "Default to 3-6 sentences or a short bullet list. Go longer only when asked for detail or a walkthrough.",
   },
