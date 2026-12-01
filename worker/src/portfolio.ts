@@ -50,7 +50,7 @@ export const portfolio = {
   },
 
   pitch: [
-    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an end-to-end AI support agent running for 50+ client businesses, and a conversational commerce agent that takes a shopper from intent to a completed Shopify order.",
+    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an end-to-end AI support agent running for 200+ client businesses, and a conversational commerce agent that takes a shopper from intent to a completed Shopify order.",
     "The support agent answers immediately, hands only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
     "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
     "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain, and Freya, a live meeting voice agent with local retrieval and a human-approval step.",
@@ -79,7 +79,7 @@ export const portfolio = {
         "Owned system design, backend delivery and technical leadership for two production AI products, leading a 4-person engineering team and working directly with 5+ enterprise clients.",
       projects: [
         {
-          name: "End-to-end AI support agent (production, 50+ client businesses)",
+          name: "End-to-end AI support agent (production, 200+ client businesses)",
           problem:
             "Support teams were spending time on repetitive, low-value tickets, and customers waited for answers an agent could give instantly.",
           built: [
