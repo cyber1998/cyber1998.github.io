@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>AI Work &amp; Experience | Cyber Naskar – Agentic AI Engineer</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Cyber Naskar's AI work: a production RAG support bot for 50+ businesses (20% escalation, 60% less low-value support work), an AI shopping assistant with Shopify checkout, and open-source AI agent security and voice agents." />
+  <meta name="description" content="Cyber Naskar's AI work: an end-to-end AI support agent for 50+ businesses (20% escalation, 60% less low-value support work), a commerce agent that completes Shopify orders, and open-source work on AI agent security and live voice agents." />
   <link rel="canonical" href="https://www.cybernaskar.com/experience.html" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="author" content="Cyber Naskar" />
@@ -80,6 +80,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="experience.html" class="active" aria-current="page">AI work</a>
+        <a href="https://api.cybernaskar.com/resume" target="_blank" rel="noopener">Resume</a>
         <a href="https://calendly.com/cybr1998/30min">Book a call</a>
       </nav>
     </header>
@@ -94,32 +95,34 @@
       <div class="ai-grid ai-grid-3">
         <article class="panel ai-card">
           <div class="panel-label"><span>Alleyway Capital · 2023–2026</span></div>
-          <h3>RAG support bot for 50+ businesses</h3>
-          <p class="ai-result"><strong>20%</strong> of conversations escalated · <strong>60%</strong> less support work on low-value tickets · answers immediately</p>
+          <h3>AI support agent for 50+ businesses</h3>
+          <p class="ai-result"><strong>20%</strong> of conversations reach a human · <strong>60%</strong> less support work on low-value tickets · instant answers</p>
           <ul class="exp-points">
-            <li>Retrieval-augmented generation over each client's support knowledge, with BM25 re-ranking</li>
-            <li>Intent classification, guardrails, and a human-escalation path instead of guessing</li>
-            <li>OpenAI chat models; AI flows instrumented with LangChain, Pydantic and Sentry</li>
+            <li><strong>Knowledge:</strong> pipeline that ingests each client's support docs, meeting transcripts, discussions and emails, strips sensitive data, and keeps updating</li>
+            <li><strong>Answering:</strong> retrieval over that knowledge with BM25 re-ranking, intent classification to route each request, and guardrails</li>
+            <li><strong>Knowing when not to answer:</strong> human escalation, so the agent hands off instead of guessing</li>
+            <li><strong>Running it:</strong> its own service, with AI flows instrumented through LangChain, Pydantic and Sentry</li>
           </ul>
         </article>
         <article class="panel ai-card">
           <div class="panel-label"><span>Alleyway Capital · 2023–2026</span></div>
-          <h3>AI shopping assistant with in-chat checkout</h3>
-          <p class="ai-result">Context-aware agent that goes from <strong>shopper intent</strong> to a <strong>completed Shopify order</strong></p>
+          <h3>Conversational commerce agent</h3>
+          <p class="ai-result">From <strong>shopper intent</strong> to a <strong>completed Shopify order</strong>, inside one conversation</p>
           <ul class="exp-points">
-            <li>Understands intent and recommends products or routines</li>
-            <li>Prompt-generated UI: the model's output drives what the shopper sees</li>
-            <li>Shopify cart and purchase flows inside the conversation; tenant-level instrumentation per merchant</li>
+            <li>Reads intent and context, then recommends products or whole routines</li>
+            <li>Generative UI: the model decides what interface the shopper sees next</li>
+            <li>Takes actions, not just answers: adds to the Shopify cart and completes the purchase</li>
+            <li>Tenant-level instrumentation, so every merchant's usage is measured on its own</li>
           </ul>
         </article>
         <article class="panel ai-card">
           <div class="panel-label"><span>Alleyway Capital · 2023–2026</span></div>
-          <h3>Knowledge pipeline and AI platform</h3>
-          <p class="ai-result">Keeps the bot's knowledge <strong>current and free of sensitive data</strong></p>
+          <h3>Owning the AI platform</h3>
+          <p class="ai-result">System design, delivery and team for <strong>both AI products</strong></p>
           <ul class="exp-points">
-            <li>Ingests support documents, meeting transcripts, discussions and emails, strips sensitive data, and updates continuously</li>
-            <li>Extracted the support and shopping agents from a legacy monolith into their own services</li>
-            <li>Owned system design and led a 4-person team across both AI products, working directly with 5+ enterprise clients</li>
+            <li>Led a 4-person engineering team and worked directly with 5+ enterprise clients</li>
+            <li>Pulled the support and shopping agents out of a legacy monolith into their own services</li>
+            <li>Removed a sync job behind 60% of daily database transactions; with SQL work, $1,500+ saved every month</li>
           </ul>
         </article>
       </div>
@@ -137,27 +140,11 @@
         </article>
         <article class="panel ai-card">
           <div class="panel-label"><span>Personal project</span></div>
-          <h3><a href="https://github.com/cyber1998/freya" target="_blank" rel="noreferrer">Freya</a>: a real-time voice agent for meetings</h3>
+          <h3><a href="https://github.com/cyber1998/freya" target="_blank" rel="noreferrer">Freya</a>: a live voice agent for meetings</h3>
           <ul class="exp-points">
-            <li>Live transcription with voice-activity detection; spots when a question is addressed to you</li>
+            <li>Streams the call through voice-activity detection and speech-to-text, and detects when a question is aimed at you</li>
             <li>Retrieves context from your notes with local embeddings (sentence-transformers, FAISS) and drafts a reply with a local or OpenAI-compatible LLM</li>
-            <li>Speaks only after you confirm, in your cloned voice</li>
-          </ul>
-        </article>
-        <article class="panel ai-card">
-          <div class="panel-label"><span>Prototype · 2025</span></div>
-          <h3><a href="https://github.com/cyber1998/talent-finder" target="_blank" rel="noreferrer">Talent Finder</a>: semantic candidate search</h3>
-          <ul class="exp-points">
-            <li>Recruiters search uploaded resumes in plain English and get ranked matches with a match percentage</li>
-            <li>OpenAI, LangChain and Pinecone, LangSmith tracing, GraphQL API</li>
-          </ul>
-        </article>
-        <article class="panel ai-card">
-          <div class="panel-label"><span>Prototype · 2025</span></div>
-          <h3><a href="https://github.com/cyber1998/accent-analysis" target="_blank" rel="noreferrer">Accent Analyzer</a>: speech scoring</h3>
-          <ul class="exp-points">
-            <li>Records speech and scores the accent with GPT-4o's audio model, with history of past results</li>
-            <li>Django REST backend, Next.js frontend</li>
+            <li>Human in the loop: it speaks, in your cloned voice, only after you approve the answer</li>
           </ul>
         </article>
       </div>
@@ -250,6 +237,7 @@
       <p class="section-subtitle">Ask my AI assistant how any of these were built, or book a 30-minute call.</p>
       <div class="hero-cta">
         <a href="/" class="btn-primary">Ask the assistant <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a href="https://api.cybernaskar.com/resume" class="btn-secondary" target="_blank" rel="noopener">Download resume</a>
         <a href="https://calendly.com/cybr1998/30min" class="btn-secondary">Book a call</a>
       </div>
     </section>
@@ -257,6 +245,7 @@
     <footer>
       <div>© <span id="year"></span> Cyber Naskar · Built in Pune</div>
       <div class="footer-links">
+        <a href="https://api.cybernaskar.com/resume" target="_blank" rel="noopener">Resume</a>
         <a href="mailto:cybr1998@gmail.com">Email</a>
         <a href="https://www.linkedin.com/in/cyber-naskar" target="_blank" rel="noreferrer">LinkedIn</a>
         <a href="https://github.com/cyber1998" target="_blank" rel="noreferrer">GitHub</a>

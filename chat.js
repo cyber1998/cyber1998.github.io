@@ -13,8 +13,8 @@
   // Questions hiring managers ask first. "fill" puts text in the box instead of sending.
   var PROMPTS = [
     { text: 'What AI has he shipped to production?' },
-    { text: 'How did he design the RAG support bot?' },
-    { text: 'How does he handle guardrails and hallucinations?' },
+    { text: 'Walk me through his AI support agent end to end' },
+    { text: 'How does his agent decide when to hand off to a human?' },
     { text: 'What results did his AI work deliver?' },
     { text: 'How does he test and secure AI agents?' },
     { text: 'What AI projects has he built on his own?' },
@@ -151,7 +151,7 @@
   }
 
   var welcome = createBubble('ai');
-  render(welcome, "Hi, I'm Cyber's AI assistant. I know his AI work in detail: production agents, RAG, guardrails, evals and results. Pick a question below, ask your own, or paste a job description to check the fit.");
+  render(welcome, "Hi, I'm Cyber's AI assistant. I know his AI work in detail: production agents, how they're built, and the results. Pick a question below, ask your own, or paste a job description to check the fit.");
 
   PROMPTS.forEach(function (p) {
     var btn = document.createElement('button');

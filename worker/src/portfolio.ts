@@ -42,6 +42,7 @@ export const portfolio = {
     email: "cybr1998@gmail.com",
     site: "https://www.cybernaskar.com/",
     calendly: "https://calendly.com/cybr1998/30min",
+    resume: "https://api.cybernaskar.com/resume",
     linkedin: "https://www.linkedin.com/in/cyber-naskar",
     github: "https://github.com/cyber1998",
     education:
@@ -49,10 +50,10 @@ export const portfolio = {
   },
 
   pitch: [
-    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an AI customer-support bot serving 50+ client businesses and a context-aware AI shopping assistant that completes Shopify checkout inside the conversation.",
-    "The support bot answers immediately, escalates only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
+    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an end-to-end AI support agent running for 50+ client businesses, and a conversational commerce agent that takes a shopper from intent to a completed Shopify order.",
+    "The support agent answers immediately, hands only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
     "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
-    "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain, and Freya, a real-time voice agent with retrieval over local notes.",
+    "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain, and Freya, a live meeting voice agent with local retrieval and a human-approval step.",
     "8+ years of backend engineering underneath, which is why his AI work is also cheap to run: he removed a sync job behind 60% of daily database transactions and saved $1,500+ per month. Led a 4-person team and worked directly with 5+ enterprise clients.",
   ],
 
@@ -78,13 +79,13 @@ export const portfolio = {
         "Owned system design, backend delivery and technical leadership for two production AI products, leading a 4-person engineering team and working directly with 5+ enterprise clients.",
       projects: [
         {
-          name: "AI customer-support bot (production, 50+ client businesses)",
+          name: "End-to-end AI support agent (production, 50+ client businesses)",
           problem:
-            "Support teams were spending time on repetitive, low-value tickets, and customers waited for answers a bot could give instantly.",
+            "Support teams were spending time on repetitive, low-value tickets, and customers waited for answers an agent could give instantly.",
           built: [
             "Retrieval-augmented generation (RAG) over each client's support knowledge, with BM25 re-ranking to surface the right passages.",
             "Intent classification to route questions, and guardrails to keep answers on-topic and safe.",
-            "Human escalation: the bot hands a conversation to a person when it should not answer on its own.",
+            "Human escalation: the agent hands a conversation to a person when it should not answer on its own.",
           ],
           results: [
             "Answers immediately; only about 20% of conversations are escalated to a human.",
@@ -93,28 +94,28 @@ export const portfolio = {
           stack: ["OpenAI chat models", "RAG", "BM25 re-ranking", "intent classification", "guardrails"],
         },
         {
-          name: "Knowledge pipeline for the support bot",
+          name: "Knowledge ingestion for the support agent",
           problem:
-            "The bot is only as good as its knowledge, and company knowledge lives in many messy places and contains sensitive data.",
+            "The agent is only as good as its knowledge, and company knowledge lives in many messy places and contains sensitive data.",
           built: [
             "Ingests official support documents, meeting transcripts, internal discussions and emails.",
-            "Removes sensitive data before anything reaches the bot.",
+            "Removes sensitive data before anything reaches the agent.",
             "Continuous updates rather than a one-off import.",
           ],
-          results: ["Keeps the bot's knowledge current over time."],
+          results: ["Keeps the agent's knowledge current over time."],
           stack: ["Python", "data pipelines", "PII redaction"],
         },
         {
-          name: "Context-aware AI shopping assistant",
+          name: "Conversational commerce agent",
           problem:
             "Shoppers on Shopify stores needed personalised help choosing products or routines, with a path straight to purchase.",
           built: [
             "Backend that understands shopper intent and recommends products or routines.",
-            "Prompt-generated UI: the assistant's responses drive the interface shown to the shopper.",
-            "Integrated Shopify cart and purchase flows, so a recommendation can become an order in the chat.",
+            "Generative UI: the model decides what interface the shopper sees next (prompt-generated UI).",
+            "Takes actions, not just answers: adds to the Shopify cart and completes the purchase inside the conversation.",
             "Tenant-level instrumentation so each merchant's usage and behaviour can be measured separately.",
           ],
-          results: ["One of the two production AI products Cyber led at Alleyway."],
+          results: ["One of the two production AI products Cyber designed and led at Alleyway."],
           stack: ["Python", "LLMs", "Shopify APIs", "multi-tenant SaaS"],
         },
         {
@@ -122,7 +123,7 @@ export const portfolio = {
           problem:
             "A monolithic legacy app mixed AI and non-AI concerns, and a Shopify data-sync mechanism generated most of the database load.",
           built: [
-            "Extracted the support-bot and shopping-agent services (AI), plus other internal non-AI services, out of the monolith.",
+            "Extracted the support-agent and commerce-agent services (AI), plus other internal non-AI services, out of the monolith.",
             "Removed the Shopify data-sync mechanism that accounted for 60% of daily database transactions.",
             "Optimised slow SQL with partitioning, indexes and moving work to asynchronous SQS jobs.",
             "Modularised the Starlette and SQLAlchemy codebase.",
@@ -239,22 +240,6 @@ export const portfolio = {
       stack: ["Python", "ElevenLabs STT/TTS", "FAISS", "sentence-transformers", "Ollama / OpenAI-compatible LLMs", "WebRTC VAD"],
     },
     {
-      name: "Talent Finder",
-      url: "https://github.com/cyber1998/talent-finder",
-      status: "Prototype (2025).",
-      what: "Semantic candidate search: candidates upload resumes, recruiters search them in plain English (for example \"5+ years of Java\") and get ranked matches with relevant skills and a match percentage.",
-      how: ["Semantic matching built with OpenAI, LangChain and Pinecone, LangSmith tracing, and a GraphQL API with ranked results."],
-      stack: ["Django", "Graphene GraphQL", "OpenAI", "LangChain", "Pinecone", "LangSmith"],
-    },
-    {
-      name: "Accent Analyzer",
-      url: "https://github.com/cyber1998/accent-analysis",
-      status: "Basic working prototype (2025), built to practise his own English accent.",
-      what: "Records speech and scores the accent with GPT-4o's audio model, with login and a history of past results.",
-      how: ["Django REST backend with server-side audio processing (pydub), Next.js and React frontend."],
-      stack: ["Django REST Framework", "OpenAI GPT-4o audio", "Next.js", "React"],
-    },
-    {
       name: "The AI assistant on this website",
       url: "https://www.cybernaskar.com/",
       status: "Live.",
@@ -267,7 +252,7 @@ export const portfolio = {
   aiApproach: [
     "Retrieval first: ground answers in the client's own knowledge (RAG), and re-rank (BM25) so the right passage wins.",
     "Classify intent before generating, so each kind of request gets the right handling.",
-    "Guardrails plus a human-escalation path: the bot hands a conversation to a person instead of guessing.",
+    "Guardrails plus a human-escalation path: the agent hands a conversation to a person instead of guessing.",
     "Treat knowledge as a pipeline, not a one-off upload: ingest from documents, transcripts, discussions and email, strip sensitive data, keep it current.",
     "Instrument everything: per-tenant metrics and tracing of LLM flows (LangChain, Pydantic, Sentry) so behaviour can be debugged in production.",
     "Judge agents by what they do, not what they say: the idea behind Draincheck, which checks real state changes instead of grading model text.",
@@ -276,9 +261,9 @@ export const portfolio = {
 
   capabilities: [
     "Designing and shipping production LLM products: RAG, re-ranking, intent classification, guardrails, human escalation.",
-    "Agentic commerce: an assistant that understands shopper intent, recommends products or routines, drives the UI from model output, and completes Shopify cart and checkout.",
+    "Agentic commerce: an agent that understands shopper intent, recommends products or routines, drives the UI from model output, and completes Shopify cart and checkout.",
     "AI agent security and evaluation: adversarial testing of agents with poisoned inputs and state-based checks (Draincheck).",
-    "Voice and multimodal AI: real-time speech-to-text, retrieval, LLM drafting and voice-cloned speech (Freya); accent scoring with GPT-4o audio.",
+    "Voice AI: live speech-to-text, retrieval, LLM drafting and voice-cloned speech with human approval (Freya).",
     "Turning messy company knowledge into safe, up-to-date AI knowledge: ingestion, sensitive-data removal, continuous updates.",
     "Cutting cloud and database cost: finding the workload that drives load, removing it, partitioning, indexing, moving work to queues.",
     "Breaking monoliths into services without stopping delivery.",

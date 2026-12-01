@@ -6,11 +6,45 @@ interface RateLimiter {
   limit(opts: { key: string }): Promise<{ success: boolean }>;
 }
 
+interface R2ObjectBody {
+  body: ReadableStream;
+  httpEtag: string;
+  size: number;
+}
+interface R2Bucket {
+  get(key: string): Promise<R2ObjectBody | null>;
+}
+
 export interface Env {
   CLOUDFLARE_ACCOUNT_ID: string;
   AI_GATEWAY_ID: string;
   CF_AIG_TOKEN: string;
   CHAT_RATE_LIMITER?: RateLimiter;
+  FILES?: R2Bucket; // R2 bucket cybernaskar-public
+}
+
+// Public files served from R2: path on api.cybernaskar.com -> object key and download name.
+const PUBLIC_FILES: Record<string, { key: string; filename: string; type: string }> = {
+  "/resume": { key: "resume/Cyber_Naskar_Resume.pdf", filename: "Cyber_Naskar_Resume.pdf", type: "application/pdf" },
+  "/resume.pdf": { key: "resume/Cyber_Naskar_Resume.pdf", filename: "Cyber_Naskar_Resume.pdf", type: "application/pdf" },
+};
+
+async function serveFile(request: Request, env: Env, path: string): Promise<Response> {
+  const file = PUBLIC_FILES[path];
+  if (!env.FILES) return json({ error: "Not available." }, 404);
+  const object = await env.FILES.get(file.key);
+  if (!object) return json({ error: "Not found." }, 404);
+  const headers: Record<string, string> = {
+    "Content-Type": file.type,
+    "Content-Disposition": `inline; filename="${file.filename}"`,
+    "Cache-Control": "public, max-age=300",
+    ETag: object.httpEtag,
+    "X-Robots-Tag": "noindex",
+  };
+  if (request.headers.get("If-None-Match") === object.httpEtag) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(request.method === "HEAD" ? null : object.body, { headers });
 }
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -162,6 +196,9 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/" && request.method === "GET") {
       return json({ service: "cybernaskar-portfolio-assistant", status: "ok", endpoint: "POST /api/chat" }, 200, cors);
+    }
+    if (url.pathname in PUBLIC_FILES && (request.method === "GET" || request.method === "HEAD")) {
+      return serveFile(request, env, url.pathname);
     }
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") return json({ error: "Method not allowed. Use POST /api/chat." }, 405, cors);
