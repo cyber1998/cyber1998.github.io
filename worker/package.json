@@ -1,0 +1,13 @@
+{
+  "name": "cyber-portfolio-ai",
+  "private": true,
+  "description": "Chat API behind www.cybernaskar.com (Cloudflare Worker: cyber-portfolio-ai, route api.cybernaskar.com).",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2022 --outfile=dist/index.js",
+    "prompt": "esbuild src/print-prompt.ts --bundle --platform=node --format=esm --outfile=dist/print-prompt.mjs && node dist/print-prompt.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}
