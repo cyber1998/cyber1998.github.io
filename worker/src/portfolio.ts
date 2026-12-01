@@ -37,7 +37,7 @@ export const portfolio = {
     headline: "Agentic AI Engineer with a senior backend foundation",
     location: "Pune, Maharashtra, India",
     timezone:
-      "Works from India (IST) with overlapping US Pacific (PDT) hours; has worked fully remote with overlapping US Pacific hours since 2023.",
+      "Works from India (IST) and currently overlaps US Eastern (EST) hours in his Anatta role; at Alleyway Capital he overlapped US Pacific (PDT) hours. Fully remote with US teams since 2023.",
     yearsExperience: "8+ years (professional since May 2018)",
     email: "cybr1998@gmail.com",
     site: "https://www.cybernaskar.com/",
