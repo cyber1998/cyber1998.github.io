@@ -1389,6 +1389,10 @@ footer {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.ai-grid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .ai-card {
   padding: 26px 28px;
 }

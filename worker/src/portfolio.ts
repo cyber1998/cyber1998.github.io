@@ -53,7 +53,7 @@ export const portfolio = {
     "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an end-to-end AI support agent running for 200+ client businesses, and a conversational commerce agent that takes a shopper from intent to a completed Shopify order.",
     "The support agent answers immediately, hands only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
     "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
-    "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain, and Freya, a live meeting voice agent with local retrieval and a human-approval step.",
+    "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain.",
     "8+ years of backend engineering underneath, which is why his AI work is also cheap to run: he removed a sync job behind 60% of daily database transactions and saved $1,500+ per month. Led a 4-person team and worked directly with 5+ enterprise clients.",
   ],
 
@@ -227,19 +227,6 @@ export const portfolio = {
       stack: ["Python", "anvil (Foundry)", "Base fork", "x402", "pytest", "mypy", "GitHub Actions CI"],
     },
     {
-      name: "Freya",
-      url: "https://github.com/cyber1998/freya",
-      status: "Working personal project, built for education and fun; meant for locally hosted models.",
-      what: "A real-time voice agent for Google Meet on macOS. When someone asks you a question in a meeting, it drafts an answer from your own notes and, after you confirm, speaks it in your cloned voice.",
-      how: [
-        "Voice-activity detection and ElevenLabs Scribe speech-to-text on the live call audio.",
-        "Detects when a question is addressed to you, then retrieves context from local notes with local sentence-transformer embeddings and a FAISS index.",
-        "Drafts the reply with any OpenAI-compatible LLM (local Ollama recommended for privacy).",
-        "Human in the loop: nothing is spoken without confirmation; replies reach the call digitally through virtual audio routing.",
-      ],
-      stack: ["Python", "ElevenLabs STT/TTS", "FAISS", "sentence-transformers", "Ollama / OpenAI-compatible LLMs", "WebRTC VAD"],
-    },
-    {
       name: "The AI assistant on this website",
       url: "https://www.cybernaskar.com/",
       status: "Live.",
@@ -256,14 +243,12 @@ export const portfolio = {
     "Treat knowledge as a pipeline, not a one-off upload: ingest from documents, transcripts, discussions and email, strip sensitive data, keep it current.",
     "Instrument everything: per-tenant metrics and tracing of LLM flows (LangChain, Pydantic, Sentry) so behaviour can be debugged in production.",
     "Judge agents by what they do, not what they say: the idea behind Draincheck, which checks real state changes instead of grading model text.",
-    "Keep a human in the loop where actions are irreversible (Freya never speaks without confirmation).",
   ],
 
   capabilities: [
     "Designing and shipping production LLM products: RAG, re-ranking, intent classification, guardrails, human escalation.",
     "Agentic commerce: an agent that understands shopper intent, recommends products or routines, drives the UI from model output, and completes Shopify cart and checkout.",
     "AI agent security and evaluation: adversarial testing of agents with poisoned inputs and state-based checks (Draincheck).",
-    "Voice AI: live speech-to-text, retrieval, LLM drafting and voice-cloned speech with human approval (Freya).",
     "Turning messy company knowledge into safe, up-to-date AI knowledge: ingestion, sensitive-data removal, continuous updates.",
     "Cutting cloud and database cost: finding the workload that drives load, removing it, partitioning, indexing, moving work to queues.",
     "Breaking monoliths into services without stopping delivery.",
@@ -275,7 +260,7 @@ export const portfolio = {
   skills: {
     languages: ["Python", "TypeScript", "SQL", "GraphQL"],
     backend: ["FastAPI", "Django", "Django REST Framework", "Flask", "Starlette", "SQLAlchemy", "Hasura"],
-    agenticAI: ["OpenAI chat models", "Pydantic AI", "LangChain", "LangSmith", "RAG", "BM25", "FAISS", "Pinecone", "pgvector", "sentence-transformers", "guardrails", "intent classification", "ElevenLabs speech", "Ollama", "Cloudflare AI Gateway"],
+    agenticAI: ["OpenAI chat models", "Pydantic AI", "LangChain", "LangSmith", "RAG", "BM25", "FAISS", "Pinecone", "pgvector", "guardrails", "intent classification", "Cloudflare AI Gateway"],
     data: ["PostgreSQL", "MySQL", "MongoDB", "DocumentDB", "Redis", "Celery", "SQS", "Elasticsearch"],
     cloudAndDelivery: ["AWS (EC2, SQS)", "GCP", "DigitalOcean", "Docker", "Kubernetes", "Terraform", "Bitbucket CI/CD", "GitHub", "GitLab", "Sentry"],
     frontend: ["ReactJS (can ship clean frontends when needed; backend is the focus)"],
