@@ -216,7 +216,7 @@ export const portfolio = {
     {
       name: "Draincheck",
       url: "https://github.com/cyber1998/draincheck",
-      status: "Pre-alpha, actively built (Apache-2.0). The sandbox works today; the attack library, agent adapters and CI reports are on the roadmap.",
+      status: "Pre-alpha (Apache-2.0). The sandbox works today; the attack library, agent adapters and CI reports are on the roadmap.",
       what: "Security testing for AI agents that hold money. It attacks your own wallet-holding agent on a local blockchain and fails the build if funds can move outside policy.",
       how: [
         "Feeds the agent poisoned content (social posts, token metadata, API responses, paid x402 services, memory), lets it act, then judges only what changed on-chain: balances, approvals and recipients. It never grades the model's text.",
