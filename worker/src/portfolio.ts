@@ -63,8 +63,8 @@ export const portfolio = {
     companyContext: "a US-based Shopify Platinum Partner agency",
     since: "October 2026",
     work: [
-      "Performance optimisation, load testing and security hardening for two luxury brands: John Hardy (luxury jewellery house, $100M+ annual revenue) and M.Gemi (handmade Italian luxury footwear, $80M+ in venture funding).",
-      "Building a generic backend ecosystem product for Anatta's developers and management, to speed up team delivery across projects.",
+      "Building Vision Admin (an internal name; no official product name yet): a middleware-based workflow management system in the same space as Celigo, designed so huge workflows and large data volumes run without duplicate-processing or idempotency issues. Built for Anatta's developers and management to speed up delivery across projects.",
+      "Client work: performance testing, load testing, security hardening and backend optimisation and consulting, including for two luxury brands: John Hardy (luxury jewellery house, $100M+ annual revenue) and M.Gemi (handmade Italian luxury footwear, $80M+ in venture funding).",
     ],
   },
 
@@ -148,7 +148,8 @@ export const portfolio = {
           name: "Engineering foundations",
           problem: "A growing product needed observability and reliable delivery.",
           built: [
-            "Application logging and garbage-collection services.",
+            "A data archival and restore pipeline for merchants, so merchant data could be archived and restored seamlessly.",
+            "Application logging services.",
             "Bitbucket CI/CD pipelines and AWS tooling.",
             "Instrumentation of AI flows with LangChain, Pydantic and Sentry, so LLM behaviour can be traced and debugged in production.",
           ],

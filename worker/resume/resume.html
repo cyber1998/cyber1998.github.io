@@ -5,7 +5,7 @@
 <title>Cyber Naskar - Resume</title>
 <!-- Source of the PDF served at https://api.cybernaskar.com/resume. Build: bash worker/resume/build.sh -->
 <style>
-  @page { size: A4; margin: 10mm 13mm 9mm; }
+  @page { size: A4; margin: 10mm 13mm 8mm; }
   :root { --ink: #111; --accent: #1f3d6b; --muted: #333; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -25,7 +25,7 @@
   .contact span + span::before { content: " | "; }
 
   h2 {
-    margin: 6.5pt 0 2.5pt;
+    margin: 5.5pt 0 2.5pt;
     padding-bottom: 1pt;
     font-size: 10.6pt;
     font-weight: 700;
@@ -64,15 +64,15 @@
 </header>
 
 <h2>Profile</h2>
-<p class="profile">Backend engineer (8+ years) building production agentic AI since 2023: an AI support agent for 200+ businesses and an AI commerce agent adopted by 100+ merchants in 3 months. Strong in Python, APIs, databases, cloud, RAG, guardrails and multi-agent LLM workflows; leads teams and works directly with clients.</p>
+<p class="profile">Backend engineer (8+ years) building production agentic AI since 2023: an AI support agent for 200+ businesses and an AI commerce agent adopted by 100+ merchants in 3 months. Strong in Python, APIs, databases, cloud and RAG.</p>
 
 <h2>Experience</h2>
 <div class="role">
   <div class="row"><span class="title">Senior Software Engineer (Consultant)</span><span class="r date">Oct 2026 – Present</span></div>
   <div class="row"><span>Anatta, a US-based Shopify Platinum Partner agency</span><span class="r">Remote (IST with overlapping ET)</span></div>
   <ul>
-    <li>Optimizing performance, load testing and hardening security for two luxury brands: John Hardy ($100M+ annual revenue) and M.Gemi ($80M+ in venture funding).</li>
-    <li>Building a backend ecosystem product that speeds up delivery across Anatta's projects.</li>
+    <li>Building <b>Vision Admin</b> (internal name), a middleware-based workflow management system in the vein of Celigo, designed to run huge workflows and data volumes without duplicate or idempotency issues.</li>
+    <li>Client work in performance and load testing, security hardening and backend optimization, including luxury brands John Hardy ($100M+ annual revenue) and M.Gemi ($80M+ in venture funding).</li>
   </ul>
 </div>
 
@@ -86,7 +86,7 @@
     <li>Built the multi-agent merchant side: prompt-based UI and response customization with live preview, per-merchant knowledge, tenant-level instrumentation, design suggestions learned from converting chats, usage alerts and daily insights.</li>
     <li><b>AI support agent for 200+ businesses:</b> answers instantly and escalates only 20% of conversations, cutting low-value ticket work by 60%. Built with OpenAI models, RAG with BM25 re-ranking, intent classification, guardrails and human escalation, on a pipeline that ingests docs, transcripts and emails, strips sensitive data and stays current.</li>
     <li>Extracted AI and internal services from a legacy monolith and removed a Shopify sync behind 60% of daily database transactions, downsizing the database from XL to L. With SQL partitioning, indexes and SQS jobs, this saved $1,500+ per month; modularizing the Starlette/SQLAlchemy codebase cut development time by 30%.</li>
-    <li>Built logging and garbage-collection services and CI/CD; instrumented AI flows with LangChain, Pydantic and Sentry.</li>
+    <li>Built a data archival and restore pipeline for merchants, logging services, Bitbucket CI/CD and AWS tooling; instrumented AI flows with LangChain, Pydantic and Sentry.</li>
   </ul>
 </div>
 
@@ -120,10 +120,11 @@
 
 <h2>Technical Skills</h2>
 <div class="skills">
-  <p><b>Languages and backend:</b> Python, TypeScript, ReactJS, SQL, GraphQL, FastAPI, Django, Flask, SQLAlchemy, Hasura</p>
+  <p><b>Languages:</b> Python, TypeScript, SQL, GraphQL, ReactJS &nbsp;&nbsp;<b>Integrations:</b> Shopify, Klaviyo, Mailchimp, Omnisend, Trackdesk</p>
+  <p><b>Backend:</b> FastAPI, Django, Django REST Framework, Flask, Starlette, SQLAlchemy, Hasura, Sentry</p>
   <p><b>Agentic AI:</b> OpenAI, Claude API, Pydantic AI, LangChain, LangSmith, RAG, BM25, FAISS, Pinecone, pgvector, guardrails</p>
-  <p><b>Data and cloud:</b> PostgreSQL, MySQL, MongoDB, Redis, Celery, SQS, Elasticsearch, AWS, GCP, DigitalOcean, Cloudflare</p>
-  <p><b>Delivery and integrations:</b> Docker, Kubernetes, Terraform, CI/CD, Sentry, Shopify, Klaviyo, Mailchimp, Omnisend</p>
+  <p><b>Data:</b> PostgreSQL, MySQL, MongoDB, DocumentDB, Redis, Celery, SQS, Elasticsearch</p>
+  <p><b>Cloud and delivery:</b> AWS, GCP, DigitalOcean, Cloudflare, Docker, Kubernetes, Terraform, Bitbucket CI/CD, GitHub, GitLab</p>
 </div>
 </body>
 </html>
