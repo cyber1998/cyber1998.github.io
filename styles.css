@@ -1135,7 +1135,15 @@ section {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: 10px 16px 16px;
+  padding: 10px 16px 8px;
+}
+
+.chat-notice {
+  flex: none;
+  padding: 0 16px 12px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text-2);
 }
 
 .chat-input-wrap {
@@ -1636,7 +1644,11 @@ footer {
   }
 
   .chat-input-area {
-    padding: 10px 12px 12px;
+    padding: 10px 12px 6px;
+  }
+
+  .chat-notice {
+    padding: 0 12px 10px;
   }
 
   .chat-page.chat-expanded .chat-container {
