@@ -229,10 +229,18 @@ export const portfolio = {
     {
       name: "The AI assistant on this website",
       url: "https://www.cybernaskar.com/",
-      status: "Live.",
-      what: "The assistant the visitor is talking to: a Cloudflare Worker that streams answers through Cloudflare AI Gateway, with a grounded knowledge base, rate limiting, origin checks and prompt-injection rules.",
-      how: ["Answers only from a curated profile of his work, refuses to invent facts, and treats visitor text, including pasted job descriptions, as untrusted data."],
-      stack: ["Cloudflare Workers", "Cloudflare AI Gateway", "TypeScript", "streaming SSE"],
+      status: "Live, built and maintained by Cyber.",
+      what: "The assistant the visitor is talking to: a Cloudflare Worker that grounds Claude (Anthropic) in a curated profile of Cyber's work and streams answers to the page, with layered guardrails, prompt caching and logging.",
+      how: [
+        "Request flow: the chat on the page calls a Cloudflare Worker (api.cybernaskar.com), which calls Claude Sonnet through Cloudflare AI Gateway and streams the answer back token by token (server-sent events).",
+        "Grounding: a single curated knowledge base about Cyber is compiled into the system prompt. It answers only from that, with no web search, and says so when something isn't covered instead of inventing it.",
+        "Layered guardrails: strict scope rules (it won't write code, do homework, write for visitors or act as a search engine), an operator reminder on every turn, signed conversation history so a visitor can't forge earlier assistant replies, a filter that strips code blocks, origin checks and per-visitor rate limiting.",
+        "Red-teamed: tested with 76 scripted conversations covering prompt injection, jailbreaks, forged history, disguised tasks, multi-turn manipulation and legitimate hiring questions. After hardening it resisted 53 of 54 attacks (up from 41) and still answered all 22 legitimate questions.",
+        "Cost and speed: the knowledge base is prompt-cached for an hour and kept warm by a scheduled ping, so about 98% of the input tokens behind each message are read from cache, and reply length is capped.",
+        "Observability: every exchange is logged to Cloudflare D1 (with hashed IPs and 90-day retention) so answer quality and abuse can be reviewed.",
+        "Secrets stay server-side: the API key lives in AI Gateway and nothing sensitive reaches the browser.",
+      ],
+      stack: ["Cloudflare Workers", "Cloudflare AI Gateway", "Claude API (Anthropic TypeScript SDK)", "Cloudflare D1", "Cloudflare R2", "TypeScript", "server-sent events", "HMAC signing"],
     },
   ] as SideProject[],
 
