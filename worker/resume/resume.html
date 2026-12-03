@@ -25,7 +25,7 @@
   .contact span + span::before { content: " | "; }
 
   h2 {
-    margin: 5.5pt 0 2.5pt;
+    margin: 5pt 0 2.5pt;
     padding-bottom: 1pt;
     font-size: 10.6pt;
     font-weight: 700;
@@ -45,6 +45,8 @@
   li { margin: 0 0 1.4pt; padding-left: 1pt; }
   li::marker { content: "\2022  "; }
   li b { font-weight: 700; }
+  ul.sub { margin: 1pt 0 0; padding-left: 11pt; }
+  ul.sub > li::marker { content: "\25E6  "; }
 
   .earlier .row { margin-bottom: 1.6pt; font-size: 9.2pt; }
   .earlier .note { font-size: 9.2pt; margin-top: 1pt; }
@@ -81,9 +83,13 @@
   <div class="row"><span>Alleyway Capital LLC, an AI product company for Shopify merchants</span><span class="r">Remote (IST with overlapping PT)</span></div>
   <ul>
     <li>Owned system design, backend delivery and technical leadership for two production AI products, leading a 4-person engineering team and working directly with 5+ enterprise clients.</li>
-    <li><b>AI commerce agent, 100+ merchants in 3 months:</b> built a shopper agent with full store context (best sellers, trends, catalog search) that recommends products, variants, collections, subscriptions and routines, then completes the purchase.</li>
-    <li><b>LLM-generated checkout code:</b> let merchants customize the checkout by prompt; the LLM writes front-end JavaScript, kept secure and Shopify-compatible by guardrails and edge-case handling.</li>
-    <li>Built the multi-agent merchant side: prompt-based UI and response customization with live preview, per-merchant knowledge, tenant-level instrumentation, design suggestions learned from converting chats, usage alerts and daily insights.</li>
+    <li><b>AI commerce agent, 100+ merchants in 3 months:</b> built both sides of the product.
+      <ul class="sub">
+        <li><b>Shopper agent:</b> full store context (best sellers, trends, catalog search); recommends products, variants, collections, subscriptions and routines, then completes the purchase.</li>
+        <li><b>LLM-generated checkout code:</b> merchants customize the checkout by prompt; the LLM writes front-end JavaScript, kept secure and Shopify-compatible by guardrails and edge-case handling.</li>
+        <li><b>Multi-agent merchant side:</b> prompt-based UI and response customization with live preview, per-merchant knowledge, tenant-level instrumentation, design suggestions learned from converting chats, usage alerts and daily insights.</li>
+      </ul>
+    </li>
     <li><b>AI support agent for 200+ businesses:</b> answers instantly and escalates only 20% of conversations, cutting low-value ticket work by 60%. Built with OpenAI models, RAG with BM25 re-ranking, intent classification, guardrails and human escalation, on a pipeline that ingests docs, transcripts and emails, strips sensitive data and stays current.</li>
     <li>Extracted AI and internal services from a legacy monolith and removed a Shopify sync behind 60% of daily database transactions, downsizing the database from XL to L. With SQL partitioning, indexes and SQS jobs, this saved $1,500+ per month; modularizing the Starlette/SQLAlchemy codebase cut development time by 30%.</li>
     <li>Built a data archival and restore pipeline for merchants, logging services, Bitbucket CI/CD and AWS tooling; instrumented AI flows with LangChain, Pydantic and Sentry.</li>
