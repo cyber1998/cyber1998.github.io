@@ -21,6 +21,13 @@
     { text: 'Is he a fit for our AI role? (paste the job description)', fill: 'Is Cyber a fit for this AI role?\n\n' }
   ];
 
+  // Must match the Worker: MAX_MESSAGE_LENGTH, MAX_HISTORY_CHARS and MAX_MESSAGES.
+  var MAX_CHARS = 4000;
+  var MAX_HISTORY_CHARS = 12000;
+  var MAX_HISTORY_MESSAGES = 20;
+  var COUNT_FROM = 3000; // show the counter only near the limit
+  var countEl = document.getElementById('chat-count');
+
   var history = [];
   // Groups this page visit's messages in the chat log.
   var conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
@@ -62,11 +69,44 @@
   function autosize() {
     inputEl.style.height = 'auto';
     inputEl.style.height = Math.min(inputEl.scrollHeight, 180) + 'px';
+    updateCount();
+  }
+
+  // Counter near the limit; over it, Send is disabled (the box itself is not capped, so a
+  // pasted job description is never cut off silently).
+  function updateCount() {
+    var n = inputEl.value.trim().length;
+    var over = n > MAX_CHARS;
+    if (countEl) {
+      countEl.hidden = n < COUNT_FROM;
+      countEl.textContent = over
+        ? 'Too long: ' + n.toLocaleString() + ' / ' + MAX_CHARS.toLocaleString()
+        : n.toLocaleString() + ' / ' + MAX_CHARS.toLocaleString();
+      countEl.classList.toggle('over', over);
+    }
+    sendBtn.disabled = busy || over;
+    inputEl.setAttribute('aria-invalid', String(over));
+  }
+
+  // The most recent turns that fit the Worker's limits, starting with a visitor message.
+  function windowedHistory() {
+    var out = [];
+    var chars = 0;
+    for (var i = history.length - 1; i >= 0 && out.length < MAX_HISTORY_MESSAGES; i--) {
+      var m = history[i];
+      if (m.role === 'user') {
+        if (chars + m.content.length > MAX_HISTORY_CHARS) break;
+        chars += m.content.length;
+      }
+      out.unshift(m);
+    }
+    while (out.length && out[0].role !== 'user') out.shift();
+    return out;
   }
 
   async function sendMessage(text) {
     text = (typeof text === 'string' ? text : inputEl.value).trim();
-    if (!text || busy) return;
+    if (!text || busy || text.length > MAX_CHARS) return;
 
     inputEl.value = '';
     autosize();
@@ -99,7 +139,7 @@
       var response = await fetch(CHAT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-20), conversation: conversationId })
+        body: JSON.stringify({ messages: windowedHistory(), conversation: conversationId })
       });
       if (!response.ok || !response.body) {
         var err = await response.json().catch(function () { return {}; });
@@ -141,6 +181,7 @@
     if (frame) { cancelAnimationFrame(frame); frame = null; }
     if (typing.parentNode) typing.remove();
     setBusy(false);
+    updateCount();
 
     if (!fullText) {
       aiBubble.classList.add('chat-error');

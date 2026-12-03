@@ -34,6 +34,9 @@ and compatibility date `2026-08-08`.
   strips code blocks from replies, and signed replies. The Worker signs each reply (HMAC with the
   `HISTORY_SIGNING_KEY` secret); `chat.js` sends the signature back with the history, and any earlier
   reply without a valid signature (forged or edited by the visitor) is replaced before Claude sees it.
+- Input limits: 4,000 characters per visitor message, 12,000 across all visitor messages in one
+  request and 20 messages of history. chat.js shows a counter near the limit, blocks sending over it,
+  and drops the oldest turns so a long conversation stays under the total.
 - Prompt caching: the system prompt is byte-identical on every request and cached for 1 hour; every
   55 minutes a cron-driven `max_tokens: 0` request keeps it warm (cron runs every 5 minutes, set by
   `deploy.sh`; an exact hourly ping would race the 1-hour expiry).

@@ -68,6 +68,7 @@ const REFUSAL_NOTE = "_(Sorry, I can't continue with that one. Ask me about Cybe
 const MAX_MESSAGE_LENGTH = 4000; // visitor messages: room for a pasted job description
 const MAX_REPLY_LENGTH = 20_000; // earlier assistant replies sent back by chat.js (4096 tokens fits)
 const MAX_MESSAGES = 20;
+const MAX_HISTORY_CHARS = 12_000; // all visitor messages in one request; chat.js drops older turns to stay under it
 const GATEWAY_TIMEOUT_MS = 60_000;
 const ALLOWED_ORIGINS = ["https://cybernaskar.com", "https://www.cybernaskar.com"];
 
@@ -129,6 +130,10 @@ function parseChatBody(body: unknown): Parsed {
     }
     // Long earlier replies fail verification below rather than locking the chat with a 400.
     messages.push(role === "assistant" ? { role, content: content.slice(0, MAX_REPLY_LENGTH + 1), sig } : { role, content });
+  }
+  const visitorChars = messages.reduce((n, m) => (m.role === "user" ? n + m.content.length : n), 0);
+  if (visitorChars > MAX_HISTORY_CHARS) {
+    return { ok: false, error: "This conversation is too long. Refresh the page to start a new one." };
   }
   if (messages[messages.length - 1].role !== "user") {
     return { ok: false, error: "The last message must come from the user." };

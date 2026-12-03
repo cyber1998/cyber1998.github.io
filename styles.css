@@ -1199,6 +1199,21 @@ section {
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
 
+.chat-count {
+  align-self: flex-end;
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.chat-count.over {
+  color: #b0123a;
+  font-weight: 600;
+}
+
 .chat-input {
   flex: 1;
   resize: none;
