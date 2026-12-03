@@ -98,3 +98,40 @@ export class CodeFenceFilter {
     return rest;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Contact fixer: the model occasionally miscopies the booking link or email (for example
+// one wrong digit). Any Calendly URL, and any address that looks like a near-miss of the
+// real email, is rewritten to the exact value before the visitor sees it. Text that could
+// still be the start of a link is held back until it is complete.
+
+const HOLD_BACK = 80;
+
+export class ContactFixer {
+  private buffer = "";
+  constructor(private calendly: string, private email: string) {}
+
+  private fix(text: string): string {
+    const [user, domain] = this.email.split("@");
+    const nearMiss = new RegExp(`\\b${user.replace(/\d+$/, "")}[A-Za-z0-9._-]*@${domain.replace(/\./g, "\\.")}\\b`, "gi");
+    return text.replace(/https?:\/\/(?:www\.)?calendly\.com\/[A-Za-z0-9_\-\/]*[A-Za-z0-9_\-]/gi, this.calendly).replace(nearMiss, this.email);
+  }
+
+  push(delta: string): string {
+    this.buffer += delta;
+    if (this.buffer.length <= HOLD_BACK) return "";
+    // Cut at a whitespace boundary so a link or address is never split.
+    let cut = this.buffer.length - HOLD_BACK;
+    while (cut > 0 && !/\s/.test(this.buffer[cut - 1])) cut--;
+    if (cut === 0) return "";
+    const out = this.fix(this.buffer.slice(0, cut));
+    this.buffer = this.buffer.slice(cut);
+    return out;
+  }
+
+  flush(): string {
+    const out = this.fix(this.buffer);
+    this.buffer = "";
+    return out;
+  }
+}

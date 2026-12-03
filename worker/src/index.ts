@@ -3,7 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { portfolio } from "./portfolio";
 import { buildSystemPrompt } from "./prompt";
-import { CodeFenceFilter, UNVERIFIED_REPLY, reminder, signReply, verifyReply } from "./guard";
+import { CodeFenceFilter, ContactFixer, UNVERIFIED_REPLY, reminder, signReply, verifyReply } from "./guard";
 import { type D1Database, type LogEntry, hashIp, pruneLog, writeLog } from "./log";
 
 interface ExecutionContext {
@@ -237,6 +237,7 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       const filter = new CodeFenceFilter();
+      const contacts = new ContactFixer(portfolio.profile.calendly, portfolio.profile.email);
       let sent = "";
       const send = (text: string) => {
         if (!text) return;
@@ -249,7 +250,7 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
       try {
         for await (const event of stream) {
           if (event.type === "content_block_delta" && event.delta.type === "text_delta" && event.delta.text) {
-            send(filter.push(event.delta.text));
+            send(contacts.push(filter.push(event.delta.text)));
           } else if (event.type === "message_start") {
             Object.assign(usage, event.message.usage);
           } else if (event.type === "message_delta") {
@@ -257,13 +258,14 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
             Object.assign(usage, event.usage);
           }
         }
-        send(filter.flush());
+        send(contacts.push(filter.flush()) + contacts.flush());
         // With no text sent, send nothing: chat.js then shows its error and drops the turn from history.
         if (stopReason === "max_tokens" && sent) send(TRIMMED_NOTE);
         else if (stopReason === "refusal" && sent) send("\n\n" + REFUSAL_NOTE);
       } catch (error) {
         console.error("stream error", error);
         failed = true;
+        send(contacts.flush());
         if (sent) send("\n\n_(Connection interrupted. Please try again.)_");
       }
       if (sent && opts.signingKey) frame(controller, { sig: await signReply(opts.signingKey, opts.question, sent) });
