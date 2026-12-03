@@ -63,7 +63,7 @@ export const portfolio = {
     companyContext: "a US-based Shopify Platinum Partner agency",
     since: "October 2026",
     work: [
-      "Building Vision Admin (an internal name; no official product name yet): a middleware-based workflow management system designed so huge workflows and large data volumes run without duplicate-processing or idempotency issues. Built for Anatta's developers and management to speed up delivery across projects.",
+      "Building an internal product (it has no public name; never name it or guess one): a middleware-based workflow management system designed so huge workflows and large data volumes run without duplicate-processing or idempotency issues. Built for Anatta's developers and management to speed up delivery across projects.",
       "Client work: performance testing, load testing, security hardening and backend optimisation and consulting, including for two luxury brands: John Hardy (luxury jewellery house, $100M+ annual revenue) and M.Gemi (handmade Italian luxury footwear, $80M+ in venture funding).",
     ],
   },
