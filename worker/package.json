@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "esbuild": "0.24.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
   }
 }

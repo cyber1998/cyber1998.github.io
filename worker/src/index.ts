@@ -1,4 +1,6 @@
-// Chat API for www.cybernaskar.com. Streams OpenAI-style SSE deltas back to the page.
+// Chat API for www.cybernaskar.com. Calls Claude through Cloudflare AI Gateway and
+// streams OpenAI-style SSE deltas back to the page (the format chat.js reads).
+import Anthropic from "@anthropic-ai/sdk";
 import { portfolio } from "./portfolio";
 import { buildSystemPrompt } from "./prompt";
 
@@ -49,10 +51,13 @@ async function serveFile(request: Request, env: Env, path: string): Promise<Resp
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-const MODEL = "deepseek-v4-flash";
+const MODEL = "claude-sonnet-5-5";
+const MAX_OUTPUT_TOKENS = 4096; // hard ceiling per reply; the prompt asks for 3-6 sentences
+const TRIMMED_NOTE = "\n\n_(Answer trimmed for length. Ask me to continue.)_";
+const REFUSAL_NOTE = "Sorry, I can't help with that one. Ask me about Cyber's work, experience or availability.";
 const MAX_MESSAGE_LENGTH = 4000; // room for a pasted job description
 const MAX_MESSAGES = 20;
-const GATEWAY_TIMEOUT_MS = 30_000;
+const GATEWAY_TIMEOUT_MS = 60_000;
 const ALLOWED_ORIGINS = ["https://cybernaskar.com", "https://www.cybernaskar.com"];
 
 function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
@@ -119,29 +124,72 @@ function parseChatBody(body: unknown): Parsed {
   return { ok: true, messages };
 }
 
-async function callGateway(env: Env, messages: ChatMessage[]): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), GATEWAY_TIMEOUT_MS);
-  try {
-    return await fetch(
-      `https://gateway.ai.cloudflare.com/v1/${env.CLOUDFLARE_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/deepseek/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "cf-aig-authorization": `Bearer ${env.CF_AIG_TOKEN}`,
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          stream: true,
-          messages: [{ role: "system", content: buildSystemPrompt(portfolio) }, ...messages],
-        }),
-        signal: controller.signal,
+// The real Anthropic API key is stored in AI Gateway (Provider Keys) and added there.
+// The placeholder only stops the SDK from searching for local credential files (which
+// fails on Workers); the null headers below strip it, so only the gateway token is sent.
+function claudeClient(env: Env): Anthropic {
+  return new Anthropic({
+    apiKey: "added-by-ai-gateway",
+    baseURL: `https://gateway.ai.cloudflare.com/v1/${env.CLOUDFLARE_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/anthropic`,
+    defaultHeaders: {
+      Authorization: null,
+      "x-api-key": null,
+      "cf-aig-authorization": `Bearer ${env.CF_AIG_TOKEN}`,
+    },
+    timeout: GATEWAY_TIMEOUT_MS,
+    maxRetries: 1,
+  });
+}
+
+// Resolves once Claude has accepted the request (non-2xx throws), before any output.
+function startClaudeStream(env: Env, messages: ChatMessage[]) {
+  return claudeClient(env).beta.messages.create({
+    model: MODEL,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    stream: true,
+    output_config: { effort: "low" }, // short chat answers; adaptive thinking stays on
+    system: [{ type: "text", text: buildSystemPrompt(portfolio), cache_control: { type: "ephemeral" } }],
+    messages,
+    // On a policy decline, re-run on the fallback model the API picks for that category.
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+  });
+}
+
+type ClaudeStream = Awaited<ReturnType<typeof startClaudeStream>>;
+
+// Re-emits Claude's text deltas as OpenAI-style chunks: data: {"choices":[{"delta":{"content":"..."}}]}
+function toOpenAISSE(stream: ClaudeStream): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  const send = (controller: ReadableStreamDefaultController<Uint8Array>, text: string) =>
+    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`));
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let wroteText = false;
+      let stopReason: string | null = null;
+      try {
+        for await (const event of stream) {
+          if (event.type === "content_block_delta" && event.delta.type === "text_delta" && event.delta.text) {
+            send(controller, event.delta.text);
+            wroteText = true;
+          } else if (event.type === "message_delta" && event.delta.stop_reason) {
+            stopReason = event.delta.stop_reason;
+          }
+        }
+        if (stopReason === "max_tokens") send(controller, wroteText ? TRIMMED_NOTE : "Sorry, I couldn't finish that answer. Please try a narrower question.");
+        else if (stopReason === "refusal") send(controller, wroteText ? "\n\n" + REFUSAL_NOTE : REFUSAL_NOTE);
+      } catch (error) {
+        console.error("stream error", error);
+        send(controller, wroteText ? "\n\n_(Connection interrupted. Please try again.)_" : "Something went wrong. Please try again.");
       }
-    );
-  } finally {
-    clearTimeout(timer);
-  }
+      controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      controller.close();
+    },
+    cancel() {
+      stream.controller.abort();
+    },
+  });
 }
 
 async function handleChat(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
@@ -167,23 +215,21 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
   const parsed = parseChatBody(body);
   if (!parsed.ok) return json({ error: parsed.error }, 400, cors);
 
-  let upstream: Response;
+  let stream: ClaudeStream;
   try {
-    upstream = await callGateway(env, parsed.messages);
+    stream = await startClaudeStream(env, parsed.messages);
   } catch (error) {
-    console.error("gateway error", error);
-    const timedOut = error instanceof Error && error.name === "AbortError";
-    return json(
-      { error: timedOut ? "The assistant took too long. Please try again." : "Something went wrong. Please try again." },
-      timedOut ? 504 : 500,
-      cors
-    );
+    if (error instanceof Anthropic.APIConnectionTimeoutError) {
+      return json({ error: "The assistant took too long. Please try again." }, 504, cors);
+    }
+    if (error instanceof Anthropic.APIError) {
+      console.error("claude status", error.status, error.message);
+      return json({ error: "The assistant is temporarily unavailable. Please try again shortly." }, 502, cors);
+    }
+    console.error("claude error", error);
+    return json({ error: "Something went wrong. Please try again." }, 500, cors);
   }
-  if (!upstream.ok) {
-    console.error("gateway status", upstream.status, await upstream.text());
-    return json({ error: "The assistant is temporarily unavailable. Please try again shortly." }, 502, cors);
-  }
-  return new Response(upstream.body, {
+  return new Response(toOpenAISSE(stream), {
     status: 200,
     headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", ...cors },
   });
