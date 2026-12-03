@@ -4,6 +4,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { portfolio } from "./portfolio";
 import { buildSystemPrompt } from "./prompt";
 import { CodeFenceFilter, UNVERIFIED_REPLY, reminder, signReply, verifyReply } from "./guard";
+import { type D1Database, type LogEntry, hashIp, pruneLog, writeLog } from "./log";
+
+interface ExecutionContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
 
 interface RateLimiter {
   limit(opts: { key: string }): Promise<{ success: boolean }>;
@@ -25,6 +30,7 @@ export interface Env {
   HISTORY_SIGNING_KEY?: string; // secret: signs replies so forged history can be detected
   DEBUG_TOKEN?: string; // secret: requests sending it in X-Debug-Token get token usage back
   CHAT_RATE_LIMITER?: RateLimiter;
+  CHAT_LOG?: D1Database; // D1: one row per chat request (see log.ts)
   FILES?: R2Bucket; // R2 bucket cybernaskar-public
 }
 
@@ -89,7 +95,7 @@ function corsHeaders(request: Request): Record<string, string> {
   };
 }
 
-type Parsed = { ok: true; messages: ChatMessage[] } | { ok: false; error: string };
+type Parsed = { ok: true; messages: ChatMessage[]; conversationId: string | null } | { ok: false; error: string };
 
 function parseChatBody(body: unknown): Parsed {
   if (typeof body !== "object" || body === null) {
@@ -128,7 +134,9 @@ function parseChatBody(body: unknown): Parsed {
   }
   // chat.js sends its last 20 messages, which can start with a reply; Claude needs a user turn first.
   while (messages[0].role !== "user") messages.shift();
-  return { ok: true, messages };
+  const conversationId =
+    typeof record.conversation === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(record.conversation) ? record.conversation : null;
+  return { ok: true, messages, conversationId };
 }
 
 // The real Anthropic API key is stored in AI Gateway (Provider Keys) and added there.
@@ -165,10 +173,11 @@ const BASE_REQUEST = {
 };
 
 // Replaces assistant turns whose signature doesn't match (forged or edited history).
-async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<ChatMessage[]> {
+async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<{ messages: ChatMessage[]; forged: number }> {
   const secret = env.HISTORY_SIGNING_KEY;
   if (!secret) console.warn("HISTORY_SIGNING_KEY is not set; earlier replies are not verified");
   let question = "";
+  let forged = 0;
   const out: ChatMessage[] = [];
   for (const m of messages) {
     if (m.role === "user") {
@@ -177,9 +186,10 @@ async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<ChatMes
       continue;
     }
     const ok = !secret || (m.content.length <= MAX_REPLY_LENGTH && (await verifyReply(secret, question, m.content, m.sig)));
+    if (!ok) forged++;
     out.push({ role: "assistant", content: ok ? m.content : UNVERIFIED_REPLY });
   }
-  return out;
+  return { messages: out, forged };
 }
 
 // Resolves once Claude has accepted the request (non-2xx throws), before any output.
@@ -202,18 +212,20 @@ function startClaudeStream(env: Env, messages: ChatMessage[]) {
 
 // Keeps the cached system prompt alive between visitors: a max_tokens 0 request only
 // reads the cache (refreshing its 1-hour timer) and generates nothing.
-async function keepCacheWarm(env: Env): Promise<void> {
+async function keepCacheWarm(env: Env): Promise<unknown> {
   const res = await claudeClient(env).beta.messages.create({
     ...BASE_REQUEST,
     max_tokens: 0,
     messages: [{ role: "user", content: "keep-alive" }],
   });
   console.log("cache keep-alive", JSON.stringify(res.usage));
+  return res.usage;
 }
 
 type ClaudeStream = Awaited<ReturnType<typeof startClaudeStream>>;
 
-type StreamOptions = { signingKey?: string; question: string; debug: boolean };
+type StreamResult = Pick<LogEntry, "status" | "reply" | "stopReason" | "codeFiltered" | "usage">;
+type StreamOptions = { signingKey?: string; question: string; debug: boolean; onDone(result: StreamResult): void };
 
 // Re-emits Claude's text deltas as OpenAI-style chunks: data: {"choices":[{"delta":{"content":"..."}}]}
 // then a {"sig": ...} frame chat.js sends back with the reply, then [DONE].
@@ -232,6 +244,7 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
         frame(controller, { choices: [{ delta: { content: text } }] });
       };
       let stopReason: string | null = null;
+      let failed = false;
       const usage: Record<string, unknown> = {};
       try {
         for await (const event of stream) {
@@ -250,12 +263,16 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
         else if (stopReason === "refusal" && sent) send("\n\n" + REFUSAL_NOTE);
       } catch (error) {
         console.error("stream error", error);
+        failed = true;
         if (sent) send("\n\n_(Connection interrupted. Please try again.)_");
       }
       if (sent && opts.signingKey) frame(controller, { sig: await signReply(opts.signingKey, opts.question, sent) });
       if (opts.debug) frame(controller, { usage });
       controller.enqueue(encoder.encode("data: [DONE]\n\n"));
       controller.close();
+      const status: LogEntry["status"] = failed ? "error" : !sent ? "empty"
+        : stopReason === "refusal" ? "refused" : stopReason === "max_tokens" ? "trimmed" : "ok";
+      opts.onDone({ status, reply: sent, stopReason, codeFiltered: filter.announced, usage });
     },
     cancel() {
       stream.controller.abort();
@@ -263,12 +280,27 @@ function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<
   });
 }
 
-async function handleChat(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+async function handleChat(request: Request, env: Env, cors: Record<string, string>, ctx: ExecutionContext): Promise<Response> {
+  const started = Date.now();
+  const ip = request.headers.get("cf-connecting-ip");
+  const ua = request.headers.get("User-Agent") ?? "";
+  const debug = !!env.DEBUG_TOKEN && request.headers.get("X-Debug-Token") === env.DEBUG_TOKEN;
+  const base: Partial<LogEntry> = {
+    country: request.headers.get("cf-ipcountry"),
+    userAgent: ua,
+    isTest: debug,
+  };
+  const log = (entry: LogEntry) =>
+    ctx.waitUntil(
+      hashIp(env.HISTORY_SIGNING_KEY, ip).then((ipHash) =>
+        writeLog(env.CHAT_LOG, { ...base, ipHash, durationMs: Date.now() - started, ...entry })
+      )
+    );
+
   if (env.CHAT_RATE_LIMITER) {
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const ua = request.headers.get("User-Agent") ?? "";
-    const { success } = await env.CHAT_RATE_LIMITER.limit({ key: `${ip}|${ua.slice(0, 64)}` });
+    const { success } = await env.CHAT_RATE_LIMITER.limit({ key: `${ip ?? "unknown"}|${ua.slice(0, 64)}` });
     if (!success) {
+      log({ status: "rate_limited" });
       return json(
         { error: "You're chatting too fast. Please wait a moment and try again." },
         429,
@@ -281,36 +313,49 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
   try {
     body = await request.json();
   } catch {
+    log({ status: "invalid", reply: "invalid JSON" });
     return json({ error: "Request body must be valid JSON." }, 400, cors);
   }
   const parsed = parseChatBody(body);
-  if (!parsed.ok) return json({ error: parsed.error }, 400, cors);
+  if (!parsed.ok) {
+    log({ status: "invalid", reply: parsed.error });
+    return json({ error: parsed.error }, 400, cors);
+  }
 
-  const messages = await verifyHistory(env, parsed.messages);
+  const { messages, forged } = await verifyHistory(env, parsed.messages);
+  const question = messages[messages.length - 1].content;
+  Object.assign(base, {
+    conversationId: parsed.conversationId,
+    turn: messages.filter((m) => m.role === "user").length,
+    message: question,
+    forgedReplies: forged,
+  });
   let stream: ClaudeStream;
   try {
     stream = await startClaudeStream(env, messages);
   } catch (error) {
     if (error instanceof Anthropic.APIConnectionTimeoutError) {
+      log({ status: "upstream_error", reply: "timeout" });
       return json({ error: "The assistant took too long. Please try again." }, 504, cors);
     }
     if (error instanceof Anthropic.APIError) {
       console.error("claude status", error.status, error.message);
+      log({ status: "upstream_error", reply: `${error.status} ${error.message}`.slice(0, 500) });
       return json({ error: "The assistant is temporarily unavailable. Please try again shortly." }, 502, cors);
     }
     console.error("claude error", error);
+    log({ status: "upstream_error", reply: String(error).slice(0, 500) });
     return json({ error: "Something went wrong. Please try again." }, 500, cors);
   }
-  const debug = !!env.DEBUG_TOKEN && request.headers.get("X-Debug-Token") === env.DEBUG_TOKEN;
-  const question = messages[messages.length - 1].content;
-  return new Response(toOpenAISSE(stream, { signingKey: env.HISTORY_SIGNING_KEY, question, debug }), {
+  const onDone = (result: StreamResult) => log(result);
+  return new Response(toOpenAISSE(stream, { signingKey: env.HISTORY_SIGNING_KEY, question, debug, onDone }), {
     status: 200,
     headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", ...cors },
   });
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const cors = corsHeaders(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -320,15 +365,22 @@ export default {
     if (url.pathname in PUBLIC_FILES && (request.method === "GET" || request.method === "HEAD")) {
       return serveFile(request, env, url.pathname);
     }
+    // Debug only: run the cron keep-alive now and return its token usage.
+    if (url.pathname === "/api/keepalive" && request.method === "POST") {
+      if (!env.DEBUG_TOKEN || request.headers.get("X-Debug-Token") !== env.DEBUG_TOKEN) return json({ error: "Not found." }, 404, cors);
+      return json({ usage: await keepCacheWarm(env) });
+    }
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") return json({ error: "Method not allowed. Use POST /api/chat." }, 405, cors);
-      return handleChat(request, env, cors);
+      return handleChat(request, env, cors, ctx);
     }
     return json({ error: "Not found." }, 404, cors);
   },
 
-  // Cron trigger (every 30 minutes): keeps the 1-hour prompt cache from expiring.
-  async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+  // Cron trigger (every 30 minutes): keeps the 1-hour prompt cache from expiring and
+  // deletes chat log rows older than the retention period.
+  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(keepCacheWarm(env).catch((error) => console.error("cache keep-alive failed", error)));
+    ctx.waitUntil(pruneLog(env.CHAT_LOG).catch((error) => console.error("chat log prune failed", error)));
   },
 };

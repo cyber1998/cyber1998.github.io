@@ -22,6 +22,8 @@
   ];
 
   var history = [];
+  // Groups this page visit's messages in the chat log.
+  var conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
   var busy = false;
   var hasMarkdown = typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined';
 
@@ -97,7 +99,7 @@
       var response = await fetch(CHAT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-20) })
+        body: JSON.stringify({ messages: history.slice(-20), conversation: conversationId })
       });
       if (!response.ok || !response.body) {
         var err = await response.json().catch(function () { return {}; });
