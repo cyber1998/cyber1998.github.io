@@ -2,7 +2,8 @@
 # Build and upload the cyber-portfolio-ai Worker, keeping its existing bindings
 # (AI, AI_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, CHAT_RATE_LIMITER, secrets CF_AIG_TOKEN,
 # HISTORY_SIGNING_KEY, DEBUG_TOKEN)
-# and binds the R2 bucket cybernaskar-public as FILES (serves /resume).
+# and binds the R2 bucket cybernaskar-public as FILES (serves /resume) and the D1 database
+# cyber-chat-log as CHAT_LOG (chat log, see src/log.ts).
 # Needs a Cloudflare API token with Workers Scripts: Edit. In a Claude cloud session
 # with the "cybernaskar" environment the token is injected automatically; elsewhere
 # export CLOUDFLARE_API_TOKEN first.
@@ -22,7 +23,8 @@ META=$(mktemp)
 trap 'rm -f "$META"' EXIT
 cat > "$META" <<'JSON'
 {"main_module":"index.js","compatibility_date":"2026-08-08",
- "bindings":[{"type":"r2_bucket","name":"FILES","bucket_name":"cybernaskar-public"}],
+ "bindings":[{"type":"r2_bucket","name":"FILES","bucket_name":"cybernaskar-public"},
+             {"type":"d1","name":"CHAT_LOG","id":"1d60a462-a0ee-4ac5-b2ff-d1ec0f671112"}],
  "keep_bindings":["ai","plain_text","secret_text","ratelimit"]}
 JSON
 

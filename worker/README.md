@@ -38,6 +38,12 @@ and compatibility date `2026-08-08`.
   trigger every 30 minutes (set by `deploy.sh`) sends a `max_tokens: 0` request that keeps it warm.
   The conversation is cached up to the visitor's latest message. Send `X-Debug-Token: <DEBUG_TOKEN>`
   to get a final `{"usage": ...}` frame with cache read/write token counts.
+- Chat log: D1 database `cyber-chat-log`, bound as `CHAT_LOG` by `deploy.sh`. One row per chat request
+  (`src/log.ts`; the Worker creates the `chat_log` table itself): visitor message, reply, status,
+  forged-reply count, whether code was filtered, token/cache usage, country, hashed IP, user agent.
+  Rows older than 90 days are deleted by the cron. Requests with the debug token are marked `is_test = 1`.
+  Browse it in the dashboard (Storage & Databases → D1 → cyber-chat-log → Console), e.g.
+  `SELECT created_at, conversation_id, status, message, reply FROM chat_log WHERE is_test = 0 ORDER BY id DESC LIMIT 50;`
 - Secrets (set once in the Cloudflare dashboard or API, kept by `deploy.sh`): `CF_AIG_TOKEN`,
   `HISTORY_SIGNING_KEY`, `DEBUG_TOKEN`.
 
