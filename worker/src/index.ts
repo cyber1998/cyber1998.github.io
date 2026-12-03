@@ -163,6 +163,9 @@ function claudeClient(env: Env): Anthropic {
 // Anything that varies per request (date, reminder) goes after both breakpoints.
 const SYSTEM_PROMPT = buildSystemPrompt(portfolio);
 
+// Cron runs every 5 minutes; the keep-alive fires on every 11th tick (55 minutes).
+const KEEP_WARM_EVERY_TICKS = 11;
+
 // Every setting that is part of the cached prefix. The keep-alive must send the same ones.
 const BASE_REQUEST = {
   model: MODEL,
@@ -405,10 +408,19 @@ export default {
     return json({ error: "Not found." }, 404, cors);
   },
 
-  // Cron trigger (every 30 minutes): keeps the 1-hour prompt cache from expiring and
-  // deletes chat log rows older than the retention period.
-  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(keepCacheWarm(env).catch((error) => console.error("cache keep-alive failed", error)));
-    ctx.waitUntil(pruneLog(env.CHAT_LOG).catch((error) => console.error("chat log prune failed", error)));
+  // Cron trigger (every 5 minutes). Cron can't express "every 55 minutes", so the trigger
+  // runs often and acts only on some ticks:
+  // - every 55 minutes: refresh the 1-hour prompt cache. An hourly ping would land right on
+  //   the expiry and often rewrite the whole cache instead of reading it.
+  // - once a day: delete chat log rows older than the retention period.
+  async scheduled(event: { scheduledTime?: number }, env: Env, ctx: ExecutionContext): Promise<void> {
+    const minute = Math.floor((event.scheduledTime ?? Date.now()) / 60_000);
+    const tick = Math.floor(minute / 5);
+    if (tick % KEEP_WARM_EVERY_TICKS === 0) {
+      ctx.waitUntil(keepCacheWarm(env).catch((error) => console.error("cache keep-alive failed", error)));
+    }
+    if (minute % (24 * 60) < 5) {
+      ctx.waitUntil(pruneLog(env.CHAT_LOG).catch((error) => console.error("chat log prune failed", error)));
+    }
   },
 };

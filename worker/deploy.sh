@@ -33,9 +33,10 @@ curl -sS -X PUT "$API" "${AUTH[@]}" \
   -F "index.js=@dist/index.js;type=application/javascript+module" |
   python3 -c "import sys,json; d=json.load(sys.stdin); print('deployed' if d['success'] else d['errors'])"
 
-# Cron trigger: every 30 minutes, keeps the 1-hour prompt cache warm (see keepCacheWarm).
+# Cron trigger: every 5 minutes; the Worker refreshes the prompt cache every 55 minutes and
+# prunes the chat log once a day (see scheduled() in src/index.ts).
 curl -sS -X PUT "$API/schedules" "${AUTH[@]}" -H "Content-Type: application/json" \
-  -d '[{"cron":"*/30 * * * *"}]' |
+  -d '[{"cron":"*/5 * * * *"}]' |
   python3 -c "import sys,json; d=json.load(sys.stdin); print('schedule:', [s['cron'] for s in d['result']['schedules']] if d['success'] else d['errors'])"
 
 curl -sS "$API/settings" "${AUTH[@]}" |
