@@ -54,8 +54,9 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 const MODEL = "claude-sonnet-5-5";
 const MAX_OUTPUT_TOKENS = 4096; // hard ceiling per reply; the prompt asks for 3-6 sentences
 const TRIMMED_NOTE = "\n\n_(Answer trimmed for length. Ask me to continue.)_";
-const REFUSAL_NOTE = "Sorry, I can't help with that one. Ask me about Cyber's work, experience or availability.";
-const MAX_MESSAGE_LENGTH = 4000; // room for a pasted job description
+const REFUSAL_NOTE = "_(Sorry, I can't continue with that one. Ask me about Cyber's work, experience or availability.)_";
+const MAX_MESSAGE_LENGTH = 4000; // visitor messages: room for a pasted job description
+const MAX_REPLY_LENGTH = 20_000; // earlier assistant replies sent back by chat.js (4096 tokens fits)
 const MAX_MESSAGES = 20;
 const GATEWAY_TIMEOUT_MS = 60_000;
 const ALLOWED_ORIGINS = ["https://cybernaskar.com", "https://www.cybernaskar.com"];
@@ -113,14 +114,17 @@ function parseChatBody(body: unknown): Parsed {
     if (typeof content !== "string" || content.trim().length === 0) {
       return { ok: false, error: "Message content must be a non-empty string." };
     }
-    if (content.length > MAX_MESSAGE_LENGTH) {
+    if (role === "user" && content.length > MAX_MESSAGE_LENGTH) {
       return { ok: false, error: `Message content is too long (max ${MAX_MESSAGE_LENGTH} characters).` };
     }
-    messages.push({ role, content });
+    // Earlier replies are trimmed, not rejected, so one long answer can't lock the chat.
+    messages.push({ role, content: role === "assistant" ? content.slice(0, MAX_REPLY_LENGTH) : content });
   }
   if (messages[messages.length - 1].role !== "user") {
     return { ok: false, error: "The last message must come from the user." };
   }
+  // chat.js sends its last 20 messages, which can start with a reply; Claude needs a user turn first.
+  while (messages[0].role !== "user") messages.shift();
   return { ok: true, messages };
 }
 
@@ -177,11 +181,12 @@ function toOpenAISSE(stream: ClaudeStream): ReadableStream<Uint8Array> {
             stopReason = event.delta.stop_reason;
           }
         }
-        if (stopReason === "max_tokens") send(controller, wroteText ? TRIMMED_NOTE : "Sorry, I couldn't finish that answer. Please try a narrower question.");
-        else if (stopReason === "refusal") send(controller, wroteText ? "\n\n" + REFUSAL_NOTE : REFUSAL_NOTE);
+        // With no text sent, send nothing: chat.js then shows its error and drops the turn from history.
+        if (stopReason === "max_tokens" && wroteText) send(controller, TRIMMED_NOTE);
+        else if (stopReason === "refusal" && wroteText) send(controller, "\n\n" + REFUSAL_NOTE);
       } catch (error) {
         console.error("stream error", error);
-        send(controller, wroteText ? "\n\n_(Connection interrupted. Please try again.)_" : "Something went wrong. Please try again.");
+        if (wroteText) send(controller, "\n\n_(Connection interrupted. Please try again.)_");
       }
       controller.enqueue(encoder.encode("data: [DONE]\n\n"));
       controller.close();
