@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cyber Naskar - Resume</title>
+<!-- Source of the PDF served at https://api.cybernaskar.com/resume. Build: bash worker/resume/build.sh -->
+<style>
+  @page { size: A4; margin: 10mm 13mm 9mm; }
+  :root { --ink: #111; --accent: #1f3d6b; --muted: #333; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+    font-size: 9.3pt;
+    line-height: 1.27;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  header { text-align: center; margin-bottom: 5pt; }
+  h1 { margin: 0; font-size: 20pt; line-height: 1.1; color: var(--accent); font-weight: 700; }
+  .tagline { margin-top: 2pt; font-size: 9.6pt; }
+  .contact { margin-top: 3pt; font-size: 9.2pt; }
+  .contact span + span::before { content: " | "; }
+
+  h2 {
+    margin: 6pt 0 2.5pt;
+    padding-bottom: 1pt;
+    font-size: 10.6pt;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 0.8pt solid #000;
+  }
+
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+  .row .r { white-space: nowrap; }
+  .title { font-weight: 700; }
+  .date { font-style: italic; }
+  .role { margin-top: 3pt; }
+  .role:first-of-type { margin-top: 0; }
+  .sub { font-weight: 400; }
+
+  ul { margin: 1.5pt 0 0; padding-left: 12pt; }
+  li { margin: 0 0 1.4pt; padding-left: 1pt; }
+  li::marker { content: "\2022  "; }
+  li b { font-weight: 700; }
+
+  .earlier .row { margin-bottom: 1.6pt; font-size: 9.2pt; }
+  .earlier .note { font-size: 9.2pt; margin-top: 1pt; }
+
+  .skills p { margin: 0 0 1.4pt; }
+  .skills b { font-weight: 700; }
+  .profile { margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cyber Naskar</h1>
+  <div class="tagline">Agentic AI Engineer | Senior Backend Engineer</div>
+  <div class="contact">
+    <span>Pune, MH</span><span>+91-7278367360</span><span><a href="mailto:cybr1998@gmail.com">cybr1998@gmail.com</a></span><span><a href="https://www.linkedin.com/in/cyber-naskar">linkedin.com/in/cyber-naskar</a></span><span><a href="https://github.com/cyber1998">github.com/cyber1998</a></span><span><a href="https://www.cybernaskar.com">cybernaskar.com</a></span>
+  </div>
+</header>
+
+<h2>Profile</h2>
+<p class="profile">Backend engineer with 8+ years of experience, building production agentic AI since 2023: an AI support agent for 200+ businesses and an AI commerce agent adopted by 100+ merchants in 3 months. Strong in Python, APIs, databases, cloud, RAG, guardrails and multi-agent LLM workflows; leads teams and works directly with clients.</p>
+
+<h2>Experience</h2>
+<div class="role">
+  <div class="row"><span class="title">Senior Software Engineer (remote consultant)</span><span class="r date">Oct 2026 – Present</span></div>
+  <div class="row"><span>Anatta, a US-based Shopify Platinum Partner agency</span><span class="r">Remote (IST with overlapping EST)</span></div>
+  <ul>
+    <li>Performance optimization, load testing and security hardening for two luxury brands: John Hardy ($100M+ annual revenue) and M.Gemi ($80M+ in venture funding).</li>
+    <li>Building a generic backend ecosystem product for Anatta's developers and management to speed up delivery across projects.</li>
+  </ul>
+</div>
+
+<div class="role">
+  <div class="row"><span class="title">Senior Software Consultant</span><span class="r date">Sep 2023 – Oct 2026</span></div>
+  <div class="row"><span>Alleyway Capital LLC, builds AI products for Shopify merchants</span><span class="r">Remote (IST with overlapping PDT)</span></div>
+  <ul>
+    <li>Owned system design, backend delivery and technical leadership for two production AI products, leading a 4-person engineering team and working directly with 5+ enterprise clients.</li>
+    <li><b>AI commerce agent, 100+ merchants in 3 months:</b> a shopper agent with the store's full context (best sellers, trends, catalog search) that recommends products, variants, collections, subscriptions and routines, then completes the Shopify cart and purchase in the conversation.</li>
+    <li>Built its multi-agent merchant workflow: prompt-based UI and response customization with live preview, including the checkout, where the LLM generates front-end JavaScript kept secure and Shopify-compatible by guardrails and edge-case handling. Plus per-merchant knowledge, design suggestions learned from converted chats, usage alerts and daily insights.</li>
+    <li><b>AI support agent for 200+ businesses:</b> OpenAI chat models, RAG with BM25 re-ranking, intent classification, guardrails and human escalation, fed by a pipeline that ingests docs, transcripts and emails and strips sensitive data. Escalates only 20% of conversations; cut low-value ticket work by 60%.</li>
+    <li>Extracted the AI and internal services from a legacy monolith and removed a Shopify sync behind 60% of daily database transactions (XL to L database tier). With SQL partitioning, indexes, SQS jobs and a modularized Starlette/SQLAlchemy codebase (30% faster development), saved $1,500+ per month.</li>
+    <li>Built logging and garbage-collection services, Bitbucket CI/CD and AWS tooling, and instrumented AI flows with LangChain, Pydantic and Sentry.</li>
+  </ul>
+</div>
+
+<div class="role">
+  <div class="row"><span class="title">Senior Backend Engineer</span><span class="r date">Dec 2021 – Sep 2023</span></div>
+  <div class="row"><span>FarmSetu Technologies Pvt. Ltd.</span><span class="r">Nashik, MH</span></div>
+  <ul>
+    <li>Led and mentored 3 engineers, ran a 30-day backend workshop for 6 interns, and conducted 25+ engineering interviews.</li>
+    <li>Built GraphQL and REST microservices with Django and Hasura; cut API response times by up to 40% and provisioned GCP and DigitalOcean CDN infrastructure with Terraform.</li>
+  </ul>
+</div>
+
+<h2>Earlier Experience</h2>
+<div class="earlier">
+  <div class="row"><span><span class="title">Backend Engineer</span>, uFaber Edutech Pvt. Ltd. | Python, Django, MySQL, PostgreSQL</span><span class="r date">Mar 2021 – Nov 2021</span></div>
+  <div class="row"><span><span class="title">Junior Software Developer</span>, KisanHub Technologies | Python, Django, PostgreSQL, GCP</span><span class="r date">Apr 2019 – Mar 2021</span></div>
+  <div class="row"><span><span class="title">Junior Software Engineer</span>, Zephony Software Pvt. Ltd. | Python, Flask, PostgreSQL, DigitalOcean</span><span class="r date">Aug 2018 – Mar 2019</span></div>
+  <div class="row"><span><span class="title">Python Developer</span>, Technokrats | Python, Falcon, MySQL</span><span class="r date">May 2018 – Aug 2018</span></div>
+  <div class="note">Fixed bugs in a cloud-based insurance claims system and built a Django admin dashboard for a yacht-rental business.</div>
+</div>
+
+<h2>Open Source and Projects</h2>
+<ul style="margin-top:0">
+  <li><b><a href="https://github.com/cyber1998/draincheck">Draincheck</a></b> (pre-alpha): red-teams wallet-holding AI agents with poisoned content on a local chain and judges what moved on-chain, not the model's text. A sourced scenario drains the demo agent in 10 of 10 trials.</li>
+  <li><b><a href="https://www.cybernaskar.com">AI assistant on cybernaskar.com</a>:</b> Cloudflare Workers, AI Gateway and Claude with layered guardrails; resisted 53 of 54 red-team attacks while answering all 22 legitimate questions; ~98% of input tokens from prompt cache.</li>
+</ul>
+
+<h2>Education</h2>
+<div class="row"><span class="title">Birla Institute of Technology, Mesra</span><span class="r date">June 2018</span></div>
+<div class="row"><span>Bachelor of Computer Applications</span><span class="r">Mesra, Ranchi</span></div>
+
+<h2>Technical Skills</h2>
+<div class="skills">
+  <p><b>Languages and backend:</b> Python, TypeScript, SQL, GraphQL, FastAPI, Django, DRF, Flask, Starlette, SQLAlchemy, Hasura</p>
+  <p><b>Agentic AI:</b> OpenAI, Claude API, Pydantic AI, LangChain, LangSmith, RAG, BM25, FAISS, Pinecone, pgvector, guardrails</p>
+  <p><b>Data and cloud:</b> PostgreSQL, MySQL, MongoDB, Redis, Celery, SQS, Elasticsearch, AWS, GCP, DigitalOcean, Cloudflare</p>
+  <p><b>Delivery and integrations:</b> Docker, Kubernetes, Terraform, CI/CD, Sentry, Shopify, Klaviyo, Mailchimp, Omnisend</p>
+</div>
+</body>
+</html>
