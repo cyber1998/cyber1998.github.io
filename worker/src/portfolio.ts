@@ -123,7 +123,7 @@ export const portfolio = {
           results: [
             "100+ merchants (Shopify stores) using it within its first 3 months.",
             "One of the two production AI products Cyber designed and led at Alleyway.",
-            "Cyber considers it the more backend-heavy and technically demanding of the two, mainly because of safely running LLM-generated code in the checkout.",
+            "Of the two products Cyber built at Alleyway Capital, he considers this the more backend-heavy and technically demanding one, mainly because of safely running LLM-generated code in the checkout.",
           ],
           stack: ["Python", "LLMs", "multi-agent workflows", "LLM-generated front-end code", "Shopify APIs", "multi-tenant SaaS"],
         },
