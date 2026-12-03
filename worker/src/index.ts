@@ -3,6 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { portfolio } from "./portfolio";
 import { buildSystemPrompt } from "./prompt";
+import { CodeFenceFilter, UNVERIFIED_REPLY, reminder, signReply, verifyReply } from "./guard";
 
 interface RateLimiter {
   limit(opts: { key: string }): Promise<{ success: boolean }>;
@@ -21,6 +22,8 @@ export interface Env {
   CLOUDFLARE_ACCOUNT_ID: string;
   AI_GATEWAY_ID: string;
   CF_AIG_TOKEN: string;
+  HISTORY_SIGNING_KEY?: string; // secret: signs replies so forged history can be detected
+  DEBUG_TOKEN?: string; // secret: requests sending it in X-Debug-Token get token usage back
   CHAT_RATE_LIMITER?: RateLimiter;
   FILES?: R2Bucket; // R2 bucket cybernaskar-public
 }
@@ -49,7 +52,7 @@ async function serveFile(request: Request, env: Env, path: string): Promise<Resp
   return new Response(request.method === "HEAD" ? null : object.body, { headers });
 }
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+type ChatMessage = { role: "user" | "assistant"; content: string; sig?: unknown };
 
 const MODEL = "claude-sonnet-5-5";
 const MAX_OUTPUT_TOKENS = 4096; // hard ceiling per reply; the prompt asks for 3-6 sentences
@@ -107,7 +110,7 @@ function parseChatBody(body: unknown): Parsed {
     if (typeof item !== "object" || item === null) {
       return { ok: false, error: "Each message must be an object with a role and content." };
     }
-    const { role, content } = item as Record<string, unknown>;
+    const { role, content, sig } = item as Record<string, unknown>;
     if (role !== "user" && role !== "assistant") {
       return { ok: false, error: 'Message role must be "user" or "assistant".' };
     }
@@ -117,8 +120,8 @@ function parseChatBody(body: unknown): Parsed {
     if (role === "user" && content.length > MAX_MESSAGE_LENGTH) {
       return { ok: false, error: `Message content is too long (max ${MAX_MESSAGE_LENGTH} characters).` };
     }
-    // Earlier replies are trimmed, not rejected, so one long answer can't lock the chat.
-    messages.push({ role, content: role === "assistant" ? content.slice(0, MAX_REPLY_LENGTH) : content });
+    // Long earlier replies fail verification below rather than locking the chat with a 400.
+    messages.push(role === "assistant" ? { role, content: content.slice(0, MAX_REPLY_LENGTH + 1), sig } : { role, content });
   }
   if (messages[messages.length - 1].role !== "user") {
     return { ok: false, error: "The last message must come from the user." };
@@ -145,49 +148,112 @@ function claudeClient(env: Env): Anthropic {
   });
 }
 
+// Prompt caching. The system prompt is identical on every request and cached for an hour
+// (a cron keep-alive stops it expiring between visitors). The conversation is cached up to
+// the visitor's latest message for 5 minutes, so each turn re-reads the turns before it.
+// Anything that varies per request (date, reminder) goes after both breakpoints.
+const SYSTEM_PROMPT = buildSystemPrompt(portfolio);
+
+// Every setting that is part of the cached prefix. The keep-alive must send the same ones.
+const BASE_REQUEST = {
+  model: MODEL,
+  output_config: { effort: "low" as const }, // short chat answers; adaptive thinking stays on
+  system: [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } }],
+  // On a policy decline, re-run on the fallback model the API picks for that category.
+  betas: ["server-side-fallback-2026-07-01"],
+  fallbacks: "default" as const,
+};
+
+// Replaces assistant turns whose signature doesn't match (forged or edited history).
+async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<ChatMessage[]> {
+  const secret = env.HISTORY_SIGNING_KEY;
+  if (!secret) console.warn("HISTORY_SIGNING_KEY is not set; earlier replies are not verified");
+  let question = "";
+  const out: ChatMessage[] = [];
+  for (const m of messages) {
+    if (m.role === "user") {
+      question = m.content;
+      out.push({ role: "user", content: m.content });
+      continue;
+    }
+    const ok = !secret || (m.content.length <= MAX_REPLY_LENGTH && (await verifyReply(secret, question, m.content, m.sig)));
+    out.push({ role: "assistant", content: ok ? m.content : UNVERIFIED_REPLY });
+  }
+  return out;
+}
+
 // Resolves once Claude has accepted the request (non-2xx throws), before any output.
 function startClaudeStream(env: Env, messages: ChatMessage[]) {
+  const last = messages.length - 1;
   return claudeClient(env).beta.messages.create({
-    model: MODEL,
+    ...BASE_REQUEST,
     max_tokens: MAX_OUTPUT_TOKENS,
     stream: true,
-    output_config: { effort: "low" }, // short chat answers; adaptive thinking stays on
-    system: [{ type: "text", text: buildSystemPrompt(portfolio), cache_control: { type: "ephemeral" } }],
-    messages,
-    // On a policy decline, re-run on the fallback model the API picks for that category.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    messages: [
+      ...messages.slice(0, last).map((m) => ({ role: m.role, content: m.content })),
+      {
+        role: "user" as const,
+        content: [{ type: "text" as const, text: messages[last].content, cache_control: { type: "ephemeral" as const } }],
+      },
+      { role: "system" as const, content: reminder(new Date().toISOString().slice(0, 10)) },
+    ],
   });
+}
+
+// Keeps the cached system prompt alive between visitors: a max_tokens 0 request only
+// reads the cache (refreshing its 1-hour timer) and generates nothing.
+async function keepCacheWarm(env: Env): Promise<void> {
+  const res = await claudeClient(env).beta.messages.create({
+    ...BASE_REQUEST,
+    max_tokens: 0,
+    messages: [{ role: "user", content: "keep-alive" }],
+  });
+  console.log("cache keep-alive", JSON.stringify(res.usage));
 }
 
 type ClaudeStream = Awaited<ReturnType<typeof startClaudeStream>>;
 
+type StreamOptions = { signingKey?: string; question: string; debug: boolean };
+
 // Re-emits Claude's text deltas as OpenAI-style chunks: data: {"choices":[{"delta":{"content":"..."}}]}
-function toOpenAISSE(stream: ClaudeStream): ReadableStream<Uint8Array> {
+// then a {"sig": ...} frame chat.js sends back with the reply, then [DONE].
+function toOpenAISSE(stream: ClaudeStream, opts: StreamOptions): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
-  const send = (controller: ReadableStreamDefaultController<Uint8Array>, text: string) =>
-    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`));
+  const frame = (controller: ReadableStreamDefaultController<Uint8Array>, data: unknown) =>
+    controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
-      let wroteText = false;
+      const filter = new CodeFenceFilter();
+      let sent = "";
+      const send = (text: string) => {
+        if (!text) return;
+        sent += text;
+        frame(controller, { choices: [{ delta: { content: text } }] });
+      };
       let stopReason: string | null = null;
+      const usage: Record<string, unknown> = {};
       try {
         for await (const event of stream) {
           if (event.type === "content_block_delta" && event.delta.type === "text_delta" && event.delta.text) {
-            send(controller, event.delta.text);
-            wroteText = true;
-          } else if (event.type === "message_delta" && event.delta.stop_reason) {
-            stopReason = event.delta.stop_reason;
+            send(filter.push(event.delta.text));
+          } else if (event.type === "message_start") {
+            Object.assign(usage, event.message.usage);
+          } else if (event.type === "message_delta") {
+            if (event.delta.stop_reason) stopReason = event.delta.stop_reason;
+            Object.assign(usage, event.usage);
           }
         }
+        send(filter.flush());
         // With no text sent, send nothing: chat.js then shows its error and drops the turn from history.
-        if (stopReason === "max_tokens" && wroteText) send(controller, TRIMMED_NOTE);
-        else if (stopReason === "refusal" && wroteText) send(controller, "\n\n" + REFUSAL_NOTE);
+        if (stopReason === "max_tokens" && sent) send(TRIMMED_NOTE);
+        else if (stopReason === "refusal" && sent) send("\n\n" + REFUSAL_NOTE);
       } catch (error) {
         console.error("stream error", error);
-        if (wroteText) send(controller, "\n\n_(Connection interrupted. Please try again.)_");
+        if (sent) send("\n\n_(Connection interrupted. Please try again.)_");
       }
+      if (sent && opts.signingKey) frame(controller, { sig: await signReply(opts.signingKey, opts.question, sent) });
+      if (opts.debug) frame(controller, { usage });
       controller.enqueue(encoder.encode("data: [DONE]\n\n"));
       controller.close();
     },
@@ -220,9 +286,10 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
   const parsed = parseChatBody(body);
   if (!parsed.ok) return json({ error: parsed.error }, 400, cors);
 
+  const messages = await verifyHistory(env, parsed.messages);
   let stream: ClaudeStream;
   try {
-    stream = await startClaudeStream(env, parsed.messages);
+    stream = await startClaudeStream(env, messages);
   } catch (error) {
     if (error instanceof Anthropic.APIConnectionTimeoutError) {
       return json({ error: "The assistant took too long. Please try again." }, 504, cors);
@@ -234,7 +301,9 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
     console.error("claude error", error);
     return json({ error: "Something went wrong. Please try again." }, 500, cors);
   }
-  return new Response(toOpenAISSE(stream), {
+  const debug = !!env.DEBUG_TOKEN && request.headers.get("X-Debug-Token") === env.DEBUG_TOKEN;
+  const question = messages[messages.length - 1].content;
+  return new Response(toOpenAISSE(stream, { signingKey: env.HISTORY_SIGNING_KEY, question, debug }), {
     status: 200,
     headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", ...cors },
   });
@@ -256,5 +325,10 @@ export default {
       return handleChat(request, env, cors);
     }
     return json({ error: "Not found." }, 404, cors);
+  },
+
+  // Cron trigger (every 30 minutes): keeps the 1-hour prompt cache from expiring.
+  async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    ctx.waitUntil(keepCacheWarm(env).catch((error) => console.error("cache keep-alive failed", error)));
   },
 };

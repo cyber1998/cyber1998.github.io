@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build and upload the cyber-portfolio-ai Worker, keeping its existing bindings
-# (AI, AI_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, CHAT_RATE_LIMITER, secret CF_AIG_TOKEN)
+# (AI, AI_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, CHAT_RATE_LIMITER, secrets CF_AIG_TOKEN,
+# HISTORY_SIGNING_KEY, DEBUG_TOKEN)
 # and binds the R2 bucket cybernaskar-public as FILES (serves /resume).
 # Needs a Cloudflare API token with Workers Scripts: Edit. In a Claude cloud session
 # with the "cybernaskar" environment the token is injected automatically; elsewhere
@@ -29,6 +30,11 @@ curl -sS -X PUT "$API" "${AUTH[@]}" \
   -F "metadata=@$META;type=application/json" \
   -F "index.js=@dist/index.js;type=application/javascript+module" |
   python3 -c "import sys,json; d=json.load(sys.stdin); print('deployed' if d['success'] else d['errors'])"
+
+# Cron trigger: every 30 minutes, keeps the 1-hour prompt cache warm (see keepCacheWarm).
+curl -sS -X PUT "$API/schedules" "${AUTH[@]}" -H "Content-Type: application/json" \
+  -d '[{"cron":"*/30 * * * *"}]' |
+  python3 -c "import sys,json; d=json.load(sys.stdin); print('schedule:', [s['cron'] for s in d['result']['schedules']] if d['success'] else d['errors'])"
 
 curl -sS "$API/settings" "${AUTH[@]}" |
   python3 -c "import sys,json; print('bindings:', ', '.join(b['name'] for b in json.load(sys.stdin)['result']['bindings']))"

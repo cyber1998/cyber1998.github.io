@@ -81,6 +81,7 @@
     scrollToBottom(true);
 
     var fullText = '';
+    var replySig = '';
     var errorText = '';
     var frame = null;
     function schedule() {
@@ -113,6 +114,7 @@
           if (!data || data === '[DONE]') return;
           try {
             var json = JSON.parse(data);
+            if (typeof json.sig === 'string') { replySig = json.sig; return; } // sent back so the API can trust this reply
             var delta = json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content;
             if (!delta) return;
             if (typing.parentNode) typing.remove();
@@ -144,7 +146,7 @@
       history.pop();
     } else {
       render(aiBubble, fullText);
-      history.push({ role: 'assistant', content: fullText });
+      history.push({ role: 'assistant', content: fullText, sig: replySig });
       scrollToBottom(true);
     }
     inputEl.focus();
