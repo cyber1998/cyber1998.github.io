@@ -106,17 +106,26 @@ export const portfolio = {
           stack: ["Python", "data pipelines", "PII redaction"],
         },
         {
-          name: "Conversational commerce agent",
+          name: "AI commerce agent for Shopify stores (shopper agent plus multi-agent merchant workflow)",
           problem:
-            "Shoppers on Shopify stores needed personalised help choosing products or routines, with a path straight to purchase.",
+            "Shoppers on Shopify stores needed personalised help finding the right products, with a path straight to purchase. Merchants needed to shape that experience themselves, including the checkout UI, which Shopify checkouts normally allow very little customisation of.",
           built: [
-            "Backend that understands shopper intent and recommends products or routines.",
-            "Generative UI: the model decides what interface the shopper sees next (prompt-generated UI).",
+            "Shopper side: an agent that holds the shop's full context (best sellers, trending products, and search over the full catalogue) and runs a dynamic, personalised chat to find the best products for each shopper.",
+            "Recommendations in several formats: products, variants, collections, subscriptions and whole routines.",
             "Takes actions, not just answers: adds to the Shopify cart and completes the purchase inside the conversation.",
+            "Merchant side: a multi-agent workflow. Merchants customise the agent's UI and responses entirely through prompts, with a live preview.",
+            "Prompt-based checkout customisation: the LLM generates the front-end JavaScript on the backend, so merchants can customise the checkout UI as far as they want. Because generated code runs in the checkout, it needed careful guardrails and edge-case handling to stay secure and work correctly with Shopify's checkout front end.",
+            "Agent knowledge instanced per merchant.",
+            "Continuous improvement: customer conversations are logged, and as more chats are recorded and converted, the system learns to suggest better designs to the merchant.",
+            "Automatic notifications based on usage, and dynamic insights generated every day for merchants.",
             "Tenant-level instrumentation so each merchant's usage and behaviour can be measured separately.",
           ],
-          results: ["One of the two production AI products Cyber designed and led at Alleyway."],
-          stack: ["Python", "LLMs", "Shopify APIs", "multi-tenant SaaS"],
+          results: [
+            "100+ merchants (Shopify stores) using it within its first 3 months.",
+            "One of the two production AI products Cyber designed and led at Alleyway.",
+            "Cyber considers it the more backend-heavy and technically demanding of the two, mainly because of safely running LLM-generated code in the checkout.",
+          ],
+          stack: ["Python", "LLMs", "multi-agent workflows", "LLM-generated front-end code", "Shopify APIs", "multi-tenant SaaS"],
         },
         {
           name: "Legacy app modernisation and cost reduction",
