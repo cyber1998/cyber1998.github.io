@@ -40,7 +40,7 @@ title: Senior Software Engineer
 engagement: remote consultant (contract with a US-based company)
 company: Anatta (US-based Shopify Platinum Partner)
 since: 2026-10
-work: building Vision Admin (internal name), a middleware-based workflow management system like Celigo, designed for huge workflows and data without duplicate or idempotency issues; client performance testing, load testing, security and backend optimisation consulting, including luxury brands M.Gemi and John Hardy
+work: building Vision Admin (internal name), a middleware-based workflow management system designed for huge workflows and data without duplicate or idempotency issues; client performance testing, load testing, security and backend optimisation consulting, including luxury brands M.Gemi and John Hardy
 previous: Senior Software Consultant, Alleyway Capital LLC (2023-09 to 2026-10)
 
 [structured_data]
