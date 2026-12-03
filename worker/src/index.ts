@@ -3,6 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { portfolio } from "./portfolio";
 import { buildSystemPrompt } from "./prompt";
+import { ARCHITECTURE_REPLY, ARCHITECTURE_REPLY_FOR_MODEL, isArchitectureQuestion } from "./canned";
 import { CodeFenceFilter, ContactFixer, UNVERIFIED_REPLY, reminder, signReply, verifyReply } from "./guard";
 import { type D1Database, type LogEntry, hashIp, pruneLog, writeLog } from "./log";
 
@@ -200,7 +201,10 @@ function startClaudeStream(env: Env, messages: ChatMessage[]) {
     max_tokens: MAX_OUTPUT_TOKENS,
     stream: true,
     messages: [
-      ...messages.slice(0, last).map((m) => ({ role: m.role, content: m.content })),
+      ...messages.slice(0, last).map((m) => ({
+        role: m.role,
+        content: m.role === "assistant" && m.content === ARCHITECTURE_REPLY ? ARCHITECTURE_REPLY_FOR_MODEL : m.content,
+      })),
       {
         role: "user" as const,
         content: [{ type: "text" as const, text: messages[last].content, cache_control: { type: "ephemeral" as const } }],
@@ -332,6 +336,13 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
     message: question,
     forgedReplies: forged,
   });
+  const sse = { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", ...cors };
+  if (isArchitectureQuestion(question)) {
+    return new Response(cannedSSE(env.HISTORY_SIGNING_KEY, question, ARCHITECTURE_REPLY, () => log({ status: "canned", reply: ARCHITECTURE_REPLY })), {
+      status: 200,
+      headers: sse,
+    });
+  }
   let stream: ClaudeStream;
   try {
     stream = await startClaudeStream(env, messages);
@@ -352,7 +363,22 @@ async function handleChat(request: Request, env: Env, cors: Record<string, strin
   const onDone = (result: StreamResult) => log(result);
   return new Response(toOpenAISSE(stream, { signingKey: env.HISTORY_SIGNING_KEY, question, debug, onDone }), {
     status: 200,
-    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", ...cors },
+    headers: sse,
+  });
+}
+
+// A ready-made reply in the same SSE format as a Claude reply, signed so it stays in the history.
+function cannedSSE(signingKey: string | undefined, question: string, reply: string, onDone: () => void): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const frame = (data: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+      frame({ choices: [{ delta: { content: reply } }] });
+      if (signingKey) frame({ sig: await signReply(signingKey, question, reply) });
+      controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      controller.close();
+      onDone();
+    },
   });
 }
 

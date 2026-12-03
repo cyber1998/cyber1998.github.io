@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" width="560" height="470" role="img" aria-labelledby="t d">
+  <title id="t">How this chat works</title>
+  <desc id="d">The visitor's browser sends the question to a Cloudflare Worker, which checks it and calls Claude through Cloudflare AI Gateway. Claude answers from a cached profile of Cyber. The reply streams back through the Worker's filters. Each chat is logged to D1, and a cron job keeps the prompt cache warm.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#0a0a0b"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7d7d87"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0a0a0b; }
+    .h { font-size: 15px; font-weight: 600; }
+    .s { font-size: 12px; fill: #45454d; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px; fill: #45454d; }
+    .box { fill: #ffffff; stroke: #0a0a0b; stroke-width: 1.5; }
+    .key { fill: #f3f3f5; stroke: #0a0a0b; stroke-width: 1.5; }
+    .side { fill: #ffffff; stroke: #bdbdc4; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .line { stroke: #0a0a0b; stroke-width: 1.5; fill: none; }
+    .back { stroke: #7d7d87; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+  </style>
+  <rect width="560" height="470" fill="#ffffff"/>
+
+  <!-- Browser -->
+  <rect class="box" x="60" y="16" width="290" height="58" rx="2"/>
+  <text class="h" x="76" y="40">Visitor's browser</text>
+  <text class="s" x="76" y="60">chat on cybernaskar.com</text>
+
+  <path class="line" d="M205 74V118" marker-end="url(#a)"/>
+  <text class="m" x="214" y="101">question + signed history</text>
+
+  <!-- Worker -->
+  <rect class="key" x="60" y="122" width="290" height="104" rx="2"/>
+  <text class="h" x="76" y="146">Cloudflare Worker</text>
+  <text class="s" x="76" y="168">origin check · rate limit</text>
+  <text class="s" x="76" y="188">verifies earlier replies weren't forged</text>
+  <text class="s" x="76" y="208">filters the reply as it streams back</text>
+
+  <!-- D1 -->
+  <rect class="side" x="386" y="138" width="160" height="58" rx="2"/>
+  <text class="h" x="400" y="161" style="font-size:13px">D1 chat log</text>
+  <text class="s" x="400" y="181" style="font-size:11px">hashed IPs · 90 days</text>
+  <path class="back" d="M350 167H384" marker-end="url(#g)"/>
+
+  <path class="line" d="M205 226V266" marker-end="url(#a)"/>
+
+  <!-- Gateway -->
+  <rect class="box" x="60" y="270" width="290" height="58" rx="2"/>
+  <text class="h" x="76" y="294">Cloudflare AI Gateway</text>
+  <text class="s" x="76" y="314">API key stays server-side</text>
+
+  <path class="line" d="M205 328V368" marker-end="url(#a)"/>
+
+  <!-- Claude -->
+  <rect class="key" x="60" y="372" width="290" height="82" rx="2"/>
+  <text class="h" x="76" y="396">Claude</text>
+  <text class="s" x="76" y="418">answers only from Cyber's profile</text>
+  <text class="s" x="76" y="438">~98% of the prompt read from cache</text>
+
+  <!-- Cron -->
+  <rect class="side" x="386" y="384" width="160" height="58" rx="2"/>
+  <text class="h" x="400" y="407" style="font-size:13px">Cron, every 30 min</text>
+  <text class="s" x="400" y="427" style="font-size:11px">keeps the cache warm</text>
+  <path class="back" d="M384 413H352" marker-end="url(#g)"/>
+
+  <!-- Streamed reply -->
+  <path class="back" d="M60 413H30V45H58" marker-end="url(#g)"/>
+  <text class="m" transform="translate(22 300) rotate(-90)">reply streams back (SSE)</text>
+</svg>

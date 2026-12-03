@@ -47,7 +47,7 @@ function ensureSchema(db: D1Database): Promise<unknown> {
 export type LogEntry = {
   conversationId?: string | null;
   turn?: number;
-  status: "ok" | "trimmed" | "refused" | "error" | "empty" | "upstream_error" | "invalid" | "rate_limited";
+  status: "ok" | "canned" | "trimmed" | "refused" | "error" | "empty" | "upstream_error" | "invalid" | "rate_limited";
   message?: string | null;
   reply?: string | null;
   stopReason?: string | null;

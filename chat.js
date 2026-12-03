@@ -13,8 +13,8 @@
   // Questions hiring managers ask first. "fill" puts text in the box instead of sending.
   var PROMPTS = [
     { text: 'What AI has he shipped to production?' },
-    { text: 'Walk me through his AI support agent end to end' },
-    { text: 'How does his agent decide when to hand off to a human?' },
+    { text: 'Walk me through the AI support agent he built' },
+    { text: 'How does the support agent decide when to hand off to a human?' },
     { text: 'What results did his AI work deliver?' },
     { text: 'How does he test and secure AI agents?' },
     { text: 'What AI projects has he built on his own?' },
