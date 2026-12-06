@@ -50,9 +50,9 @@ export const portfolio = {
   },
 
   pitch: [
-    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products. His flagship is an AI commerce agent for Shopify stores, adopted by 100+ merchants in its first 3 months: a shopper agent that goes from intent to a completed order, and a multi-agent merchant side where merchants reshape the experience by prompt, down to LLM-generated checkout code kept safe by guardrails. He also built an end-to-end AI support agent running for 200+ client businesses.",
+    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products. His flagship work is the AI commerce agent he built at Alleyway Capital for Shopify stores, adopted by 100+ merchants in its first 3 months: a shopper agent that goes from intent to a completed order, and a multi-agent merchant side where merchants reshape the experience by prompt, down to LLM-generated checkout code kept safe by guardrails. He also built an end-to-end AI support agent running for 200+ client businesses.",
     "The support agent answers immediately, hands only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
-    "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
+    "He builds the whole system around the model: multi-agent workflows, agents that take real actions (cart, checkout), guardrails that keep LLM-generated code safe, retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
     "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain.",
     "8+ years of backend engineering underneath, which is why his AI work is also cheap to run: he removed a sync job behind 60% of daily database transactions and saved $1,500+ per month. Led a 4-person team and worked directly with 5+ enterprise clients.",
   ],
@@ -95,7 +95,7 @@ export const portfolio = {
           ],
           results: [
             "100+ merchants (Shopify stores) using it within its first 3 months.",
-            "His flagship AI work: one of the two production AI products Cyber designed and led at Alleyway, and the one to lead with.",
+            "His flagship AI work: one of the two production AI products Cyber designed and led at Alleyway Capital.",
             "Of the two products Cyber built at Alleyway Capital, he considers this the more backend-heavy and technically demanding one, mainly because of safely running LLM-generated code in the checkout.",
           ],
           stack: ["Python", "LLMs", "multi-agent workflows", "LLM-generated front-end code", "Shopify APIs", "multi-tenant SaaS"],
@@ -132,7 +132,7 @@ export const portfolio = {
           problem:
             "A monolithic legacy app mixed AI and non-AI concerns, and a Shopify data-sync mechanism generated most of the database load.",
           built: [
-            "Extracted the support-agent and commerce-agent services (AI), plus other internal non-AI services, out of the monolith.",
+            "Extracted the commerce-agent and support-agent services (AI), plus other internal non-AI services, out of the monolith.",
             "Removed the Shopify data-sync mechanism that accounted for 60% of daily database transactions.",
             "Optimised slow SQL with partitioning, indexes and moving work to asynchronous SQS jobs.",
             "Modularised the Starlette and SQLAlchemy codebase.",
@@ -255,7 +255,10 @@ export const portfolio = {
   ] as SideProject[],
 
   aiApproach: [
-    "Retrieval first: ground answers in the client's own knowledge (RAG), and re-rank (BM25) so the right passage wins.",
+    "Let agents act, not just answer: the commerce agent takes a shopper from intent to cart and a completed checkout.",
+    "Treat model-generated code as untrusted: guardrails and edge-case handling before LLM-written front-end code runs in a live checkout.",
+    "Split the work across agents: a multi-agent merchant workflow with per-merchant knowledge, live preview, and design suggestions learned from converting chats.",
+    "Retrieval first for knowledge-heavy agents: ground answers in the client's own knowledge (RAG), and re-rank (BM25) so the right passage wins.",
     "Classify intent before generating, so each kind of request gets the right handling.",
     "Guardrails plus a human-escalation path: the agent hands a conversation to a person instead of guessing.",
     "Treat knowledge as a pipeline, not a one-off upload: ingest from documents, transcripts, discussions and email, strip sensitive data, keep it current.",
@@ -264,8 +267,8 @@ export const portfolio = {
   ],
 
   capabilities: [
-    "Designing and shipping production LLM products: RAG, re-ranking, intent classification, guardrails, human escalation.",
-    "Agentic commerce: an agent that understands shopper intent, recommends products or routines, drives the UI from model output, and completes Shopify cart and checkout.",
+    "Agentic commerce: a shopper agent that goes from intent to a completed Shopify order, plus a multi-agent merchant workflow where merchants reshape the UI and even the checkout by prompt, with LLM-generated front-end code kept safe by guardrails.",
+    "Production LLM support systems: RAG, re-ranking, intent classification, guardrails, human escalation.",
     "AI agent security and evaluation: adversarial testing of agents with poisoned inputs and state-based checks (Draincheck).",
     "Turning messy company knowledge into safe, up-to-date AI knowledge: ingestion, sensitive-data removal, continuous updates.",
     "Cutting cloud and database cost: finding the workload that drives load, removing it, partitioning, indexing, moving work to queues.",
