@@ -50,7 +50,7 @@ export const portfolio = {
   },
 
   pitch: [
-    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products: an end-to-end AI support agent running for 200+ client businesses, and a conversational commerce agent that takes a shopper from intent to a completed Shopify order.",
+    "Builds AI agents that hold up in production, not demos. Since 2023 he has designed and led two production AI products. His flagship is an AI commerce agent for Shopify stores, adopted by 100+ merchants in its first 3 months: a shopper agent that goes from intent to a completed order, and a multi-agent merchant side where merchants reshape the experience by prompt, down to LLM-generated checkout code kept safe by guardrails. He also built an end-to-end AI support agent running for 200+ client businesses.",
     "The support agent answers immediately, hands only about 20% of conversations to a human, and cut the support team's work on low-value tickets by 60%.",
     "He builds the whole system around the model: retrieval (RAG with BM25 re-ranking), intent classification, guardrails, human escalation, a knowledge pipeline that strips sensitive data, per-tenant instrumentation, and tracing of LLM flows in production.",
     "Outside work he builds AI tooling in the open, including Draincheck, which red-teams wallet-holding AI agents with poisoned content and judges what actually moved on-chain.",
@@ -79,6 +79,28 @@ export const portfolio = {
         "Owned system design, backend delivery and technical leadership for two production AI products, leading a 4-person engineering team and working directly with 5+ enterprise clients.",
       projects: [
         {
+          name: "AI commerce agent for Shopify stores (shopper agent plus multi-agent merchant workflow)",
+          problem:
+            "Shoppers on Shopify stores needed personalised help finding the right products, with a path straight to purchase. Merchants needed to shape that experience themselves, including the checkout UI, which Shopify checkouts normally allow very little customisation of.",
+          built: [
+            "Shopper side: an agent that holds the shop's full context (best sellers, trending products, and search over the full catalogue) and runs a dynamic, personalised chat to find the best products for each shopper.",
+            "Recommendations in several formats: products, variants, collections, subscriptions and whole routines.",
+            "Takes actions, not just answers: adds to the Shopify cart and completes the purchase inside the conversation.",
+            "Merchant side: a multi-agent workflow. Merchants customise the agent's UI and responses entirely through prompts, with a live preview.",
+            "Prompt-based checkout customisation: the LLM generates the front-end JavaScript on the backend, so merchants can customise the checkout UI as far as they want. Because generated code runs in the checkout, it needed careful guardrails and edge-case handling to stay secure and work correctly with Shopify's checkout front end.",
+            "Agent knowledge instanced per merchant.",
+            "Continuous improvement: customer conversations are logged, and as more chats are recorded and converted, the system learns to suggest better designs to the merchant.",
+            "Automatic notifications based on usage, and dynamic insights generated every day for merchants.",
+            "Tenant-level instrumentation so each merchant's usage and behaviour can be measured separately.",
+          ],
+          results: [
+            "100+ merchants (Shopify stores) using it within its first 3 months.",
+            "His flagship AI work: one of the two production AI products Cyber designed and led at Alleyway, and the one to lead with.",
+            "Of the two products Cyber built at Alleyway Capital, he considers this the more backend-heavy and technically demanding one, mainly because of safely running LLM-generated code in the checkout.",
+          ],
+          stack: ["Python", "LLMs", "multi-agent workflows", "LLM-generated front-end code", "Shopify APIs", "multi-tenant SaaS"],
+        },
+        {
           name: "End-to-end AI support agent (production, 200+ client businesses)",
           problem:
             "Support teams were spending time on repetitive, low-value tickets, and customers waited for answers an agent could give instantly.",
@@ -104,28 +126,6 @@ export const portfolio = {
           ],
           results: ["Keeps the agent's knowledge current over time."],
           stack: ["Python", "data pipelines", "PII redaction"],
-        },
-        {
-          name: "AI commerce agent for Shopify stores (shopper agent plus multi-agent merchant workflow)",
-          problem:
-            "Shoppers on Shopify stores needed personalised help finding the right products, with a path straight to purchase. Merchants needed to shape that experience themselves, including the checkout UI, which Shopify checkouts normally allow very little customisation of.",
-          built: [
-            "Shopper side: an agent that holds the shop's full context (best sellers, trending products, and search over the full catalogue) and runs a dynamic, personalised chat to find the best products for each shopper.",
-            "Recommendations in several formats: products, variants, collections, subscriptions and whole routines.",
-            "Takes actions, not just answers: adds to the Shopify cart and completes the purchase inside the conversation.",
-            "Merchant side: a multi-agent workflow. Merchants customise the agent's UI and responses entirely through prompts, with a live preview.",
-            "Prompt-based checkout customisation: the LLM generates the front-end JavaScript on the backend, so merchants can customise the checkout UI as far as they want. Because generated code runs in the checkout, it needed careful guardrails and edge-case handling to stay secure and work correctly with Shopify's checkout front end.",
-            "Agent knowledge instanced per merchant.",
-            "Continuous improvement: customer conversations are logged, and as more chats are recorded and converted, the system learns to suggest better designs to the merchant.",
-            "Automatic notifications based on usage, and dynamic insights generated every day for merchants.",
-            "Tenant-level instrumentation so each merchant's usage and behaviour can be measured separately.",
-          ],
-          results: [
-            "100+ merchants (Shopify stores) using it within its first 3 months.",
-            "One of the two production AI products Cyber designed and led at Alleyway.",
-            "Of the two products Cyber built at Alleyway Capital, he considers this the more backend-heavy and technically demanding one, mainly because of safely running LLM-generated code in the checkout.",
-          ],
-          stack: ["Python", "LLMs", "multi-agent workflows", "LLM-generated front-end code", "Shopify APIs", "multi-tenant SaaS"],
         },
         {
           name: "Legacy app modernisation and cost reduction",

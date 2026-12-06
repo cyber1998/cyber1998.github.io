@@ -17,7 +17,7 @@ primary_domains: backend-engineering, api-design, database-optimisation, python,
 secondary_domains: microservices, performance-tuning, system-architecture, cloud-infrastructure, devtool-integration
 
 [summary]
-text: "Senior backend engineer (8+ years) building production agentic AI: an end-to-end AI support agent for 200+ businesses that escalates only 20% of conversations and cut low-value support work by 60%, an AI commerce agent adopted by 100+ merchants in its first 3 months (shopper agent plus a multi-agent merchant workflow with a prompt-customisable checkout), and backend work that removed 60% of daily database transactions and saves $1,500+/month."
+text: "Senior backend engineer (8+ years) building production agentic AI: an AI commerce agent adopted by 100+ merchants in its first 3 months (shopper agent plus a multi-agent merchant workflow with a prompt-customisable checkout), an end-to-end AI support agent for 200+ businesses that escalates only 20% of conversations and cut low-value support work by 60%, and backend work that removed 60% of daily database transactions and saves $1,500+/month."
 
 [keywords]
 list: pune software consultant; backend engineer pune; software consultant india; software consultant mumbai; python; django; graphql; genai; llm; performance optimisation; scalable systems
